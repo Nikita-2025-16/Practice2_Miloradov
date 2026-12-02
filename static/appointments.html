@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Записи клієнтів — Салон краси «Елеганс»</title>
+  <link rel="stylesheet" href="site.css" />
+</head>
+
+<body>
+  <header>
+    <nav class="menu">
+      <a href="index.html">Головна</a>
+      <a href="appointments.html" class="active">Записи клієнтів</a>
+      <a href="masters.html">Майстри</a>
+      <a href="about.html">Про нас</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Розклад візитів</h1>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>ПІБ клієнта</th>
+            <th>Майстер</th>
+            <th>Дата і час візиту</th>
+            <th>Послуга</th>
+            <th>Телефон</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Коваленко Марія Олександрівна</td>
+            <td>Мельник Олена (Стиліст)</td>
+            <td>05.12.2026 10:00</td>
+            <td>Жіноча стрижка та укладка</td>
+            <td>+380501234567</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Бондаренко Анна Сергіївна</td>
+            <td>Савченко Ірина (Майстер манікюру)</td>
+            <td>05.12.2026 11:30</td>
+            <td>Комплексний манікюр з покриттям</td>
+            <td>+380672345678</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Ткаченко Юлія Вікторівна</td>
+            <td>Мельник Олена (Стиліст)</td>
+            <td>05.12.2026 14:00</td>
+            <td>Фарбування волосся (балаяж)</td>
+            <td>+380933456789</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Шевченко Ольга Ігорівна</td>
+            <td>Кравчук Наталія (Косметолог)</td>
+            <td>06.12.2026 09:30</td>
+            <td>Ультразвукова чистка обличчя</td>
+            <td>+380994567890</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Романенко Дарина Павлівна</td>
+            <td>Савченко Ірина (Майстер манікюру)</td>
+            <td>06.12.2026 12:00</td>
+            <td>Нарощування нігтів</td>
+            <td>+380665678901</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>Лисенко Катерина Андріївна</td>
+            <td>Павленко Софія (Бровіст)</td>
+            <td>06.12.2026 15:30</td>
+            <td>Корекція та фарбування брів</td>
+            <td>+380636789012</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section>
+      <h2>Створити новий запис</h2>
+      <form method="post" action="https://httpbin.org/post">
+        <label for="client">ПІБ клієнта *</label>
+        <input id="client" name="ClientFullName" type="text" required maxlength="100"
+          placeholder="Іваненко Оксана Петрівна" />
+
+        <label for="master">Майстер *</label>
+        <select id="master" name="MasterId">
+          <option value="1">Мельник Олена (Стиліст)</option>
+          <option value="2">Савченко Ірина (Майстер манікюру)</option>
+          <option value="3">Кравчук Наталія (Косметолог)</option>
+          <option value="4">Павленко Софія (Бровіст)</option>
+        </select>
+
+        <label for="visitDate">Дата і час візиту *</label>
+        <input id="visitDate" name="AppointmentDateTime" type="datetime-local" required />
+
+        <label for="service">Послуга *</label>
+        <input id="service" name="Service" type="text" required maxlength="80" placeholder="Наприклад: Стрижка" />
+
+        <label for="phone">Телефон *</label>
+        <input id="phone" name="Phone" type="tel" required pattern="^\+380\d{9}$"
+          title="Введіть номер у форматі +380XXXXXXXXX (12 цифр після плюса)" placeholder="+380501234567" />
+
+        <button type="submit">Записати клієнта</button>
+      </form>
+    </section>
+  </main>
+  <footer>&copy; 2026 Салон краси «Елеганс»</footer>
+</body>
+
+</html>

@@ -1,0 +1,129 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  color: #212529;
+  background-color: #fdfbfc;
+  line-height: 1.5;
+}
+
+.menu {
+  background: #3d2c35;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.menu a.active,
+.menu a:hover {
+  color: #f8b4d9;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+h1,
+h2 {
+  color: #3d2c35;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 24px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+}
+
+th,
+td {
+  border: 1px solid #dee2e6;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+th {
+  background: #f3e6ed;
+  color: #3d2c35;
+}
+
+form {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px 12px;
+  max-width: 560px;
+  background: #fff;
+  padding: 16px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+}
+
+input,
+select {
+  padding: 6px 10px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 100%;
+}
+
+input:invalid {
+  border-color: #dc3545;
+}
+
+form button {
+  grid-column: 2;
+  justify-self: start;
+  padding: 8px 20px;
+  background: #3d2c35;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+form button:hover {
+  background: #59404d;
+}
+
+footer {
+  text-align: center;
+  padding: 16px;
+  color: #6c757d;
+  border-top: 1px solid #e9ecef;
+  margin-top: 32px;
+}
+
+/* Адаптивність для мобільних екранів (зокрема 375 px) */
+@media (max-width: 576px) {
+  .menu {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  form button {
+    grid-column: 1;
+    width: 100%;
+  }
+}
