@@ -1,0 +1,8 @@
+﻿@page "{year:int:range(2020,2030)}"
+@model BeautySalon.Pages.Appointments.ArchiveModel
+@{
+    ViewData["Title"] = $"Архів записів за {Model.Year} рік";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>Дані успішно завантажено для дозволеного діапазону років (2020–2030).</p>
