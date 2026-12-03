@@ -1,0 +1,22 @@
+﻿@model BeautySalon.Models.Appointment
+
+<div class="card h-100 shadow-sm @(Model.VisitTime.Date == DateTime.Now.Date ? "border-primary" : "")">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0">@Model.ClientName</h5>
+            @if (Model.VisitTime.Date == DateTime.Now.Date)
+            {
+                <span class="badge bg-primary">Сьогодні</span>
+            }
+        </div>
+        <h6 class="card-subtitle mb-2 text-muted">@Model.ServiceName</h6>
+        <p class="card-text mb-1"><strong>Майстер:</strong> @Model.MasterName</p>
+        <p class="card-text mb-1 small"><strong>Телефон:</strong> @Model.Phone</p>
+        <p class="card-text text-muted small mb-0">
+            <strong>Час візиту:</strong> @Model.VisitTime.ToString("dd.MM.yyyy HH:mm")
+        </p>
+    </div>
+    <div class="card-footer bg-transparent text-end fw-bold">
+        @Model.Price.ToString("N2") грн
+    </div>
+</div>

@@ -1,10 +1,43 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Головна";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-primary text-white rounded-3 shadow">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">Салон краси «Елеганс»</h1>
+        <p class="col-md-8 fs-4">Онлайн-система для обліку записів клієнтів, розкладу майстрів та переліку послуг. Швидко, зручно, сучасно.</p>
+        <a class="btn btn-light btn-lg text-primary fw-bold" asp-page="/About"> Про салон</a>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <h3 class="card-title text-primary">📝 Записи</h3>
+                <p class="card-text">Керування візитами клієнтів у вигляді зручної таблиці або карток.</p>
+                <a asp-page="/Appointments/Index" class="btn btn-outline-primary w-100">Відкрити записи</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <h3 class="card-title text-success">💇‍♀️ Майстри</h3>
+                <p class="card-text">Перегляд інформації про спеціалістів нашого салону.</p>
+                <a asp-page="/Masters/Info" class="btn btn-outline-success w-100">Список майстрів</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body text-center">
+                <h3 class="card-title text-info">📍 Контакти</h3>
+                <p class="card-text">Контактна інформація, графік роботи та адреса салону.</p>
+                <a asp-page="/Contacts" class="btn btn-outline-info w-100">Переглянути контакти</a>
+            </div>
+        </div>
+    </div>
 </div>
