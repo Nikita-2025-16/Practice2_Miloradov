@@ -1,25 +1,58 @@
+using System.Text;
 using BeautySalon.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace BeautySalon.Pages.Appointments;
 
 public class IndexModel : PageModel
 {
-    public List<Appointment> Appointments { get; private set; } = new();
+    [BindProperty(SupportsGet = true)]
+    public string? Search { get; set; }
+
+    public IReadOnlyList<Appointment> Appointments { get; private set; } = new List<Appointment>();
 
     public void OnGet()
     {
-        // Додаємо запис на СЬОГОДНІ для перевірки правила умовного виділення
-        var today = DateTime.Now;
+        var allItems = AppointmentStore.GetAll();
 
-        Appointments = new List<Appointment>
+        // Фільтрація списку за клієнтом, послугою або телефоном
+        if (!string.IsNullOrWhiteSpace(Search))
         {
-            new() { Id = 1, ClientName = "Коваленко Марія", Phone = "050-111-22-33", MasterName = "Мельник Олена", ServiceName = "Жіноча стрижка", VisitTime = today.AddHours(2), Price = 650 },
-            new() { Id = 2, ClientName = "Бондаренко Анна", Phone = "097-444-55-66", MasterName = "Савченко Ірина", ServiceName = "Манікюр", VisitTime = today.AddDays(1), Price = 550 },
-            new() { Id = 3, ClientName = "Ткаченко Вікторія", Phone = "063-777-88-99", MasterName = "Кравчук Наталія", ServiceName = "Чистка обличчя", VisitTime = today.AddDays(2), Price = 900 },
-            new() { Id = 4, ClientName = "Шевченко Ігор", Phone = "099-000-11-22", MasterName = "Коваль Олександр", ServiceName = "Чоловіча стрижка", VisitTime = today.AddHours(-1), Price = 450 },
-            new() { Id = 5, ClientName = "Лисенко Оксана", Phone = "067-222-33-44", MasterName = "Мельник Олена", ServiceName = "Фарбування волосся", VisitTime = today.AddDays(3), Price = 1400 },
-            new() { Id = 6, ClientName = "Павленко Діана", Phone = "093-555-66-77", MasterName = "Савченко Ірина", ServiceName = "Педикюр класичний", VisitTime = today.AddDays(4), Price = 600 }
-        };
+            Appointments = allItems.Where(a =>
+                a.ClientName.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                a.ServiceName.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
+                a.Phone.Contains(Search)).ToList();
+        }
+        else
+        {
+            Appointments = allItems;
+        }
+    }
+
+    // Видалення запису за ідентифікатором
+    public IActionResult OnPostDelete(int id)
+    {
+        TempData["Message"] = AppointmentStore.Remove(id) ? "Запис видалено." : "Запис не знайдено.";
+        return RedirectToPage();
+    }
+
+    // Експорт списку записів у CSV-файл (UTF-8 з BOM)
+    public IActionResult OnGetExport()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Id;Клієнт;Телефон;Послуга;Майстер;Час візиту;Вартість;Статус");
+
+        foreach (var a in AppointmentStore.GetAll())
+        {
+            string status = a.IsConfirmed ? "Підтверджено" : "Очікує";
+            sb.AppendLine($"{a.Id};{a.ClientName};{a.Phone};{a.ServiceName};{a.MasterName};{a.VisitTime:dd.MM.yyyy HH:mm};{a.Price:F2};{status}");
+        }
+
+        var preamble = Encoding.UTF8.GetPreamble();
+        var body = Encoding.UTF8.GetBytes(sb.ToString());
+        var bytes = preamble.Concat(body).ToArray();
+
+        return File(bytes, "text/csv; charset=utf-8", "appointments.csv");
     }
 }

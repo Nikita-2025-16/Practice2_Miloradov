@@ -7,29 +7,47 @@
 
 @section Header {
     <div class="bg-light py-3 border-bottom mb-4">
-        <div class="container d-flex justify-content-between align-items-center">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h1 class="h3 mb-0 text-primary">@ViewData["Title"] (@Model.Appointments.Count)</h1>
-            <div class="btn-group shadow-sm">
-                <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "table" ? "active" : "")"
-                   asp-route-view="table" title="Таблиця" aria-label="Таблиця">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-table" viewBox="0 0 16 16">
-                        <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z" />
-                    </svg>
-                </a>
-                <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "cards" ? "active" : "")"
-                   asp-route-view="cards" title="Картки" aria-label="Картки">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-grid" viewBox="0 0 16 16">
-                        <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z" />
-                    </svg>
-                </a>
+            <div class="d-flex align-items-center gap-2">
+                <a asp-page="Create" class="btn btn-primary">+ Додати</a>
+                <a asp-page-handler="Export" class="btn btn-outline-success">Експорт CSV</a>
+                <div class="btn-group shadow-sm">
+                    <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "table" ? "active" : "")"
+                       asp-route-view="table" asp-route-search="@Model.Search" title="Таблиця" aria-label="Таблиця">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-table" viewBox="0 0 16 16">
+                            <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z" />
+                        </svg>
+                    </a>
+                    <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "cards" ? "active" : "")"
+                       asp-route-view="cards" asp-route-search="@Model.Search" title="Картки" aria-label="Картки">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-grid" viewBox="0 0 16 16">
+                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z" />
+                        </svg>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 }
 
+<form method="get" class="row g-2 mb-4">
+    <input type="hidden" name="view" value="@view" />
+    <div class="col-sm-8 col-md-5">
+        <input asp-for="Search" class="form-control" placeholder="Пошук за клієнтом, послугою або телефоном..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Знайти</button>
+        @if (!string.IsNullOrWhiteSpace(Model.Search))
+        {
+            <a asp-page="Index" asp-route-view="@view" class="btn btn-outline-secondary">Скинути</a>
+        }
+    </div>
+</form>
+
 @if (Model.Appointments.Count == 0)
 {
-    <div class="alert alert-info">Записів немає.</div>
+    <div class="alert alert-info">Записів немає</div>
 }
 else if (view == "cards")
 {
@@ -54,7 +72,9 @@ else
                     <th>Послуга</th>
                     <th>Майстер</th>
                     <th>Час візиту</th>
+                    <th>Статус</th>
                     <th class="text-end">Вартість</th>
+                    <th class="text-end">Дії</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,14 +93,32 @@ else
                         <td>@item.ServiceName</td>
                         <td>@item.MasterName</td>
                         <td>@item.VisitTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (item.IsConfirmed)
+                            {
+                                <span class="badge bg-success">Підтверджено</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Очікує</span>
+                            }
+                        </td>
                         <td class="text-end">@item.Price.ToString("N2")</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-page="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="d-inline"
+                                  onsubmit="return confirm('Видалити запис клієнта @item.ClientName?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                            </form>
+                        </td>
                     </tr>
                 }
             </tbody>
             <tfoot class="table-light fw-bold">
                 <tr>
-                    <td colspan="6" class="text-end">Загальна сума (LINQ):</td>
+                    <td colspan="7" class="text-end">Загальна сума (LINQ):</td>
                     <td class="text-end text-success">@Model.Appointments.Sum(x => x.Price).ToString("N2") грн</td>
+                    <td></td>
                 </tr>
             </tfoot>
         </table>

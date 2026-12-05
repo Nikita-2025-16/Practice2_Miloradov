@@ -4,10 +4,20 @@
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-2">
             <h5 class="card-title mb-0">@Model.ClientName</h5>
-            @if (Model.VisitTime.Date == DateTime.Now.Date)
-            {
-                <span class="badge bg-primary">Сьогодні</span>
-            }
+            <div class="d-flex gap-1">
+                @if (Model.VisitTime.Date == DateTime.Now.Date)
+                {
+                    <span class="badge bg-primary">Сьогодні</span>
+                }
+                @if (Model.IsConfirmed)
+                {
+                    <span class="badge bg-success">Підтверджено</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Очікує</span>
+                }
+            </div>
         </div>
         <h6 class="card-subtitle mb-2 text-muted">@Model.ServiceName</h6>
         <p class="card-text mb-1"><strong>Майстер:</strong> @Model.MasterName</p>
@@ -16,7 +26,14 @@
             <strong>Час візиту:</strong> @Model.VisitTime.ToString("dd.MM.yyyy HH:mm")
         </p>
     </div>
-    <div class="card-footer bg-transparent text-end fw-bold">
-        @Model.Price.ToString("N2") грн
+    <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+        <span class="fw-bold">@Model.Price.ToString("N2") грн</span>
+        <div class="d-flex gap-1">
+            <a asp-page="/Appointments/Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+            <form method="post" asp-page="/Appointments/Index" asp-page-handler="Delete" asp-route-id="@Model.Id" class="d-inline"
+                  onsubmit="return confirm('Видалити запис клієнта @Model.ClientName?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+            </form>
+        </div>
     </div>
 </div>

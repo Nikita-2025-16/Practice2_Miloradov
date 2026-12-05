@@ -1,0 +1,49 @@
+﻿@page "{id:int}"
+@model BeautySalon.Pages.Appointments.DetailsModel
+@{
+    ViewData["Title"] = "Деталі запису";
+}
+
+<div class="card shadow-sm col-md-8">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h1 class="h4 mb-0">Запис №@Model.Appointment.Id — @Model.Appointment.ClientName</h1>
+        @if (Model.Appointment.IsConfirmed)
+        {
+            <span class="badge bg-success">Підтверджено</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">Очікує підтвердження</span>
+        }
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Клієнт</dt>
+            <dd class="col-sm-8">@Model.Appointment.ClientName</dd>
+
+            <dt class="col-sm-4">Телефон</dt>
+            <dd class="col-sm-8">@Model.Appointment.Phone</dd>
+
+            <dt class="col-sm-4">Послуга</dt>
+            <dd class="col-sm-8">@Model.Appointment.ServiceName</dd>
+
+            <dt class="col-sm-4">Майстер</dt>
+            <dd class="col-sm-8">@Model.Appointment.MasterName</dd>
+
+            <dt class="col-sm-4">Час візиту</dt>
+            <dd class="col-sm-8">@Model.Appointment.VisitTime.ToString("dd.MM.yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4">Вартість</dt>
+            <dd class="col-sm-8 fw-bold text-success">@Model.Appointment.Price.ToString("N2") грн</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-transparent d-flex gap-2">
+        @if (!Model.Appointment.IsConfirmed)
+        {
+            <form method="post" asp-page-handler="Confirm" asp-route-id="@Model.Appointment.Id">
+                <button type="submit" class="btn btn-success">Підтвердити запис</button>
+            </form>
+        }
+        <a asp-page="Index" class="btn btn-secondary">До списку</a>
+    </div>
+</div>

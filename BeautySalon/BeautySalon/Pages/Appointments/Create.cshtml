@@ -1,0 +1,53 @@
+﻿@page
+@model BeautySalon.Pages.Appointments.CreateModel
+@{
+    ViewData["Title"] = "Новий запис";
+}
+
+<h1 class="h3 mb-3">Новий запис клієнта</h1>
+
+<form method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Appointment.ClientName" class="form-label">ПІБ клієнта</label>
+        <input asp-for="Appointment.ClientName" class="form-control" placeholder="Наприклад: Іваненко Олена" />
+        <span asp-validation-for="Appointment.ClientName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Appointment.Phone" class="form-label">Телефон</label>
+        <input asp-for="Appointment.Phone" class="form-control" placeholder="050-123-45-67" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Appointment.ServiceName" class="form-label">Послуга</label>
+        <input asp-for="Appointment.ServiceName" class="form-control" placeholder="Наприклад: Жіноча стрижка" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Appointment.MasterName" class="form-label">Майстер</label>
+        <select asp-for="Appointment.MasterName" asp-items="Model.MastersList" class="form-select">
+            <option value="">-- Оберіть майстра --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Appointment.VisitTime" class="form-label">Дата та час візиту</label>
+        <input asp-for="Appointment.VisitTime" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+        <span asp-validation-for="Appointment.VisitTime" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Appointment.Price" class="form-label">Вартість (грн)</label>
+        <input asp-for="Appointment.Price" type="number" step="0.01" class="form-control"
+               onfocus="if(this.value === '0') this.value = '';"
+               onblur="if(this.value === '') this.value = '0';" />
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Appointment.IsConfirmed" class="form-check-input" />
+        <label asp-for="Appointment.IsConfirmed" class="form-check-label">Запис одразу підтверджено</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Зберегти</button>
+    <a asp-page="Index" class="btn btn-link">Скасувати</a>
+</form>
