@@ -1,46 +1,82 @@
-using System.Diagnostics; // Підключаємо простір імен для Stopwatch (вимірювання часу)
-Console.OutputEncoding = System.Text.Encoding.UTF8; // Вмикаємо підтримку українських літер (UTF-8) у консолі
-var builder = WebApplication.CreateBuilder(args); // Створює об'єкт builder для налаштування застосунку та конфігурації
+// Підключаємо простір імен для налаштування регіональних форматів (CultureInfo)
+using System.Globalization;
+// Підключаємо класи кодування символів для вебвідповідей
+using System.Text.Encodings.Web;
+// Підключаємо діапазони символів Unicode (для збереження кирилиці в атрибутах HTML)
+using System.Text.Unicode;
+// Підключаємо проміжне ПЗ локалізації запитів
+using Microsoft.AspNetCore.Localization;
+// Підключаємо налаштування кодувальника вебсторінок
+using Microsoft.Extensions.WebEncoders;
 
-// Додаємо сервіси до контейнера впровадження залежностей (DI)
-builder.Services.AddRazorPages(); // Реєструє сервіси, необхідні для роботи сторінок Razor Pages
+// Створюємо будівельник вебзастосунку ASP.NET Core
+var builder = WebApplication.CreateBuilder(args);
 
-var app = builder.Build(); // Створює екземпляр веб-застосунку на основі налаштувань builder
+// Реєструємо сервіси Razor Pages і налаштовуємо правила прив'язки моделей
+builder.Services.AddRazorPages()
+    .AddMvcOptions(options =>
+    {
+        // Вимикаємо неявне додавання англійського [Required] для посилальних типів без '?'
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+        // Отримуємо провайдер системних повідомлень помилок прив'язки типів
+        var mp = options.ModelBindingMessageProvider;
+        // Перекладаємо повідомлення про порожнє обов'язкове значення
+        mp.SetValueMustNotBeNullAccessor(_ => "Заповніть це поле.");
+        // Перекладаємо повідомлення про некоректне значення
+        mp.SetValueIsInvalidAccessor(v => $"Значення «{v}» некоректне.");
+        // Перекладаємо повідомлення про неприпустиме значення для конкретного поля
+        mp.SetAttemptedValueIsInvalidAccessor((v, f) => $"Значення «{v}» неприпустиме для поля «{f}».");
+        // Перекладаємо повідомлення про відсутнє обов'язкове поле
+        mp.SetMissingBindRequiredValueAccessor(f => $"Не передано обов'язкове поле «{f}».");
+        // Перекладаємо повідомлення про невідоме некоректне значення
+        mp.SetUnknownValueIsInvalidAccessor(f => $"Некоректне значення для поля «{f}».");
+    });
 
-// Налаштування конвеєра обробки HTTP-запитів (Middleware)
-if (!app.Environment.IsDevelopment()) // Перевіряє, чи середовище НЕ є середовищем розробки (Development)
+// Налаштовуємо кодувальник HTML так, щоб українські літери в data-val-* не перетворювалися на коди &#x...
+builder.Services.Configure<WebEncoderOptions>(options =>
 {
-    app.UseExceptionHandler("/Error"); // У разі помилки перенаправляє користувача на сторінку /Error
-    app.UseHsts(); // Додає заголовок HSTS, який змушує браузер використовувати лише безпечне HTTPS-з'єднання
-}
-
-app.UseHttpsRedirection(); // Автоматично перенаправляє всі HTTP-запити на безпечний протокол HTTPS
-app.UseStaticFiles(); // Дозволяє застосунку віддавати статичні файли (CSS, JS, зображення) з папки wwwroot
-
-app.UseRouting(); // Додає middleware для маршрутизації (визначає, яка сторінка має обробити запит)
-
-app.UseAuthorization(); // Додає middleware для перевірки авторизації (чи має користувач права доступу)
-
-// Власний компонент middleware (Вимога Рівня 3)
-app.Use(async (context, next) => // Реєструємо асинхронний делегат у конвеєрі запитів
-{
-    var sw = Stopwatch.StartNew(); // Запускаємо секундомір для вимірювання часу обробки запиту
-
-    await next(context); // Передаємо запит далі по конвеєру до наступного middleware або сторінки
-
-    sw.Stop(); // Зупиняємо секундомір після формування відповіді
-
-    // Записуємо в журнал метод, шлях, код стану та час виконання запиту
-    app.Logger.LogInformation("{Method} {Path} -> {Status} ({Ms} мс)",
-        context.Request.Method,      // HTTP-метод (GET, POST тощо)
-        context.Request.Path,        // Шлях запиту (наприклад, /Index)
-        context.Response.StatusCode, // Код стану відповіді (200, 404 тощо)
-        sw.ElapsedMilliseconds);     // Час обробки у мілісекундах
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
 });
 
-// Додавання кінцевої точки /ping (Вимога Рівня 2)
-app.MapGet("/ping", () => $"pong {DateTime.Now:HH:mm:ss}"); // Створює маршрут GET /ping, який повертає текст "pong" і поточний час сервера
+// Збираємо екземпляр застосунку
+var app = builder.Build();
 
-app.MapRazorPages(); // Зіставляє запити з відповідними Razor-сторінками в папці Pages
+// Клонуємо українську культуру, але встановлюємо крапку як розділювач дробової частини для input type="number"
+var culture = (CultureInfo)CultureInfo.GetCultureInfo("uk-UA").Clone();
+culture.NumberFormat.NumberDecimalSeparator = ".";
+culture.NumberFormat.CurrencyDecimalSeparator = ".";
 
-app.Run(); // Запускає веб-сервер Kestrel і починає прослуховувати вхідні запити
+// Застосовуємо налаштовану культуру для всіх вхідних HTTP-запитів
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culture),
+    SupportedCultures = new[] { culture },
+    SupportedUICultures = new[] { culture }
+});
+
+// У робочому середовищі вмикаємо сторінку обробки помилок та HSTS
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Error");
+    app.UseHsts();
+}
+
+// Перенаправляємо HTTP-запити на захищений протокол HTTPS
+app.UseHttpsRedirection();
+// Дозволяємо віддачу статичних файлів із папки wwwroot (CSS, JS, зображення)
+app.UseStaticFiles();
+
+// Вмикаємо маршрутизацію запитів
+app.UseRouting();
+
+// Вмикаємо перевірку прав доступу
+app.UseAuthorization();
+
+// Підключаємо маршрути всіх сторінок Razor Pages
+app.MapRazorPages();
+
+// Службовий маршрут перевірки працездатності сервера
+app.MapGet("/ping", () => Results.Ok(new { status = "ok", serverTime = DateTime.Now }));
+
+// Запускаємо вебсервер
+app.Run();

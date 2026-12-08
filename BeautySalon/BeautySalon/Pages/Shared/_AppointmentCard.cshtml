@@ -1,37 +1,55 @@
-﻿@model BeautySalon.Models.Appointment
+﻿@* @model — вказує, що часткове представлення отримує один об'єкт моделі Appointment *@
+@model BeautySalon.Models.Appointment
 
+@* card h-100 shadow-sm — картка Bootstrap на 100% висоти колонки з легкою тінню; @(Model.VisitTime.Date == DateTime.Now.Date ? "border-primary" : "") — додає синю рамку, якщо запис на сьогодні *@
 <div class="card h-100 shadow-sm @(Model.VisitTime.Date == DateTime.Now.Date ? "border-primary" : "")">
+    @* card-body — внутрішній контейнер картки з відступами *@
     <div class="card-body">
+        @* d-flex justify-content-between align-items-start mb-2 — розміщує ім'я клієнта зліва, а бейджі статусу справа *@
         <div class="d-flex justify-content-between align-items-start mb-2">
+            @* card-title mb-0 — заголовок картки без нижнього відступу *@
             <h5 class="card-title mb-0">@Model.ClientName</h5>
+            @* d-flex gap-1 — горизонтальний ряд бейджів із проміжком 0.25rem *@
             <div class="d-flex gap-1">
                 @if (Model.VisitTime.Date == DateTime.Now.Date)
                 {
+                    @* badge bg-primary — синій значок Bootstrap для візитів на сьогодні *@
                     <span class="badge bg-primary">Сьогодні</span>
                 }
                 @if (Model.IsConfirmed)
                 {
+                    @* badge bg-success — зелений значок для підтвердженого запису *@
                     <span class="badge bg-success">Підтверджено</span>
                 }
                 else
                 {
+                    @* badge bg-warning text-dark — жовтий значок із темним текстом для непідтвердженого запису *@
                     <span class="badge bg-warning text-dark">Очікує</span>
                 }
             </div>
         </div>
+        @* card-subtitle mb-2 text-muted — приглушений підзаголовок картки з назвою послуги *@
         <h6 class="card-subtitle mb-2 text-muted">@Model.ServiceName</h6>
+        @* card-text mb-1 — абзац картки зі зменшеним нижнім відступом *@
         <p class="card-text mb-1"><strong>Майстер:</strong> @Model.MasterName</p>
+        @* small — зменшений розмір шрифту для телефону *@
         <p class="card-text mb-1 small"><strong>Телефон:</strong> @Model.Phone</p>
+        @* ToString("dd.MM.yyyy HH:mm") — форматує дату та час без секунд *@
         <p class="card-text text-muted small mb-0">
             <strong>Час візиту:</strong> @Model.VisitTime.ToString("dd.MM.yyyy HH:mm")
         </p>
     </div>
+    @* card-footer bg-transparent d-flex justify-content-between align-items-center — нижня панель картки з прозорим фоном, ціною зліва та кнопками справа *@
     <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+        @* fw-bold — жирний шрифт; ToString("N2") — форматує число з двома знаками після коми *@
         <span class="fw-bold">@Model.Price.ToString("N2") грн</span>
         <div class="d-flex gap-1">
+            @* asp-page="/Appointments/Details" asp-route-id="@Model.Id" — формує URL /Appointments/Details/{id}; btn btn-sm btn-outline-primary — маленька контурна синя кнопка *@
             <a asp-page="/Appointments/Details" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
+            @* method="post" asp-page-handler="Delete" asp-route-id="@Model.Id" — викликає метод OnPostDelete(id); onsubmit="return confirm(...)" — запитує підтвердження у браузері перед видаленням *@
             <form method="post" asp-page="/Appointments/Index" asp-page-handler="Delete" asp-route-id="@Model.Id" class="d-inline"
                   onsubmit="return confirm('Видалити запис клієнта @Model.ClientName?');">
+                @* btn btn-sm btn-outline-danger — маленька контурна червона кнопка *@
                 <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
             </form>
         </div>

@@ -1,2 +1,6 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+﻿@* Підключаємо основну бібліотеку клієнтської перевірки jQuery Validation *@
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+@* Підключаємо міст Unobtrusive (з теки dist для .NET 10), який зчитує атрибути data-val-* із тегів HTML *@
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+@* Підключаємо наш файл із перекладом стандартних повідомлень валідатора українською мовою *@
+<script src="~/js/validation-extensions.js" asp-append-version="true"></script>

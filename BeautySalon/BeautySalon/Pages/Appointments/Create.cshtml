@@ -1,53 +1,34 @@
-﻿@page
+﻿@* Вказуємо, що файл є сторінкою Razor (ОБОВ'ЯЗКОВО ПЕРШИЙ РЯДОК) *@
+@page
+@* Пов'язуємо розмітку з класом моделі CreateModel *@
 @model BeautySalon.Pages.Appointments.CreateModel
 @{
+    // Встановлюємо заголовок сторінки
     ViewData["Title"] = "Новий запис";
 }
 
+@* Заголовок сторінки додавання *@
 <h1 class="h3 mb-3">Новий запис клієнта</h1>
 
-<form method="post" class="col-md-6">
-    <div class="mb-3">
-        <label asp-for="Appointment.ClientName" class="form-label">ПІБ клієнта</label>
-        <input asp-for="Appointment.ClientName" class="form-control" placeholder="Наприклад: Іваненко Олена" />
-        <span asp-validation-for="Appointment.ClientName" class="text-danger"></span>
-    </div>
+@* Сітка Bootstrap для зручної ширини форми *@
+<div class="row">
+    @* Колонка на половину екрана *@
+    <div class="col-lg-6">
+        @* Форма надсилається методом POST; novalidate вимикає стандартні підказки браузера *@
+        <form method="post" novalidate>
+            @* Підключаємо спільне часткове представлення з усіма полями форми *@
+            <partial name="_Form" model="Model" />
 
-    <div class="mb-3">
-        <label asp-for="Appointment.Phone" class="form-label">Телефон</label>
-        <input asp-for="Appointment.Phone" class="form-control" placeholder="050-123-45-67" />
+            @* Кнопка відправки форми *@
+            <button type="submit" class="btn btn-primary">Зберегти</button>
+            @* Посилання для скасування та повернення до списку *@
+            <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+        </form>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label asp-for="Appointment.ServiceName" class="form-label">Послуга</label>
-        <input asp-for="Appointment.ServiceName" class="form-control" placeholder="Наприклад: Жіноча стрижка" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Appointment.MasterName" class="form-label">Майстер</label>
-        <select asp-for="Appointment.MasterName" asp-items="Model.MastersList" class="form-select">
-            <option value="">-- Оберіть майстра --</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Appointment.VisitTime" class="form-label">Дата та час візиту</label>
-        <input asp-for="Appointment.VisitTime" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
-        <span asp-validation-for="Appointment.VisitTime" class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Appointment.Price" class="form-label">Вартість (грн)</label>
-        <input asp-for="Appointment.Price" type="number" step="0.01" class="form-control"
-               onfocus="if(this.value === '0') this.value = '';"
-               onblur="if(this.value === '') this.value = '0';" />
-    </div>
-
-    <div class="form-check mb-3">
-        <input asp-for="Appointment.IsConfirmed" class="form-check-input" />
-        <label asp-for="Appointment.IsConfirmed" class="form-check-label">Запис одразу підтверджено</label>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Зберегти</button>
-    <a asp-page="Index" class="btn btn-link">Скасувати</a>
-</form>
+@* Секція скриптів, яка підключає клієнтську валідацію у браузері *@
+@section Scripts {
+    @* Вставляємо скрипти перевірки *@
+    <partial name="_ValidationScriptsPartial" />
+}

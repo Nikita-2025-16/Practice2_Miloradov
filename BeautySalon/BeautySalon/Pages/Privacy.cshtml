@@ -1,8 +1,13 @@
-﻿@page
+﻿@* Директива сторінки Razor *@
+@page
+@* Підключення моделі PrivacyModel *@
 @model PrivacyModel
 @{
+    // Задання заголовка сторінки (Політика конфіденційності)
     ViewData["Title"] = "Privacy Policy";
 }
+@* Головний заголовок сторінки *@
 <h1>@ViewData["Title"]</h1>
 
+@* Текст заглушка, створений шаблоном Visual Studio *@
 <p>Use this page to detail your site's privacy policy.</p>

@@ -1,0 +1,34 @@
+﻿@* Вказуємо, що це сторінка Razor і вона приймає цілочисельний параметр id у маршруті *@
+@page "{id:int}"
+@* Пов'язуємо розмітку з класом моделі EditModel *@
+@model BeautySalon.Pages.Appointments.EditModel
+@{
+    // Задаємо заголовок сторінки для вкладки браузера
+    ViewData["Title"] = "Редагування запису";
+}
+
+@* Заголовок сторінки із номером запису *@
+<h1 class="h3 mb-3">Редагування запису №@Model.Appointment.Id</h1>
+
+@* Сітка Bootstrap для обмеження ширини форми *@
+<div class="row">
+    @* Колонка займає половину ширини екрана на великих екранах *@
+    <div class="col-lg-6">
+        @* Форма надсилається методом POST; novalidate вимикає стандартні підказки браузера на користь jQuery Validation *@
+        <form method="post" novalidate>
+            @* Підключаємо спільне часткове представлення з усіма полями форми *@
+            <partial name="_Form" model="Model" />
+
+            @* Кнопка відправки форми на сервер *@
+            <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+            @* Посилання для повернення до списку без збереження *@
+            <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+        </form>
+    </div>
+</div>
+
+@* Підключаємо скрипти клієнтської валідації jQuery Validation Unobtrusive *@
+@section Scripts {
+    @* Вставляємо часткове представлення зі скриптами перевірки *@
+    <partial name="_ValidationScriptsPartial" />
+}

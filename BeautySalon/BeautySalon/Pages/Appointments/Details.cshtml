@@ -1,23 +1,32 @@
 ﻿@page "{id:int}"
 @model BeautySalon.Pages.Appointments.DetailsModel
 @{
+    // Задаємо заголовок вкладки браузера
     ViewData["Title"] = "Деталі запису";
 }
 
+@* card shadow-sm col-md-8 — картка Bootstrap шириною 8 із 12 колонок на середніх екранах із легкою тінню *@
 <div class="card shadow-sm col-md-8">
+    @* card-header d-flex justify-content-between align-items-center — шапка картки з заголовком зліва і бейджем статусу справа *@
     <div class="card-header d-flex justify-content-between align-items-center">
+        @* h4 mb-0 — заголовок 4-го рівня без нижнього відступу *@
         <h1 class="h4 mb-0">Запис №@Model.Appointment.Id — @Model.Appointment.ClientName</h1>
         @if (Model.Appointment.IsConfirmed)
         {
+            @* badge bg-success — зелений індикатор підтвердженого запису *@
             <span class="badge bg-success">Підтверджено</span>
         }
         else
         {
+            @* badge bg-warning text-dark — жовтий індикатор очікування *@
             <span class="badge bg-warning text-dark">Очікує підтвердження</span>
         }
     </div>
+    @* card-body — основний вміст картки *@
     <div class="card-body">
+        @* <dl class="row mb-0"> — список визначень, оформлений як двоколонкова сітка Bootstrap *@
         <dl class="row mb-0">
+            @* <dt class="col-sm-4"> — назва характеристики (4 колонки ширини); <dd class="col-sm-8"> — її значення (8 колонок) *@
             <dt class="col-sm-4">Клієнт</dt>
             <dd class="col-sm-8">@Model.Appointment.ClientName</dd>
 
@@ -34,16 +43,30 @@
             <dd class="col-sm-8">@Model.Appointment.VisitTime.ToString("dd.MM.yyyy HH:mm")</dd>
 
             <dt class="col-sm-4">Вартість</dt>
+            @* fw-bold text-success — жирний зелений шрифт для суми *@
             <dd class="col-sm-8 fw-bold text-success">@Model.Appointment.Price.ToString("N2") грн</dd>
+
+            @* Перевіряємо через string.IsNullOrWhiteSpace, чи заповнена необов'язкова примітка *@
+            @if (!string.IsNullOrWhiteSpace(Model.Appointment.Notes))
+            {
+                <dt class="col-sm-4">Примітка</dt>
+                <dd class="col-sm-8">@Model.Appointment.Notes</dd>
+            }
         </dl>
     </div>
+    @* card-footer bg-transparent d-flex gap-2 — нижня панель картки з кнопками, розділеними відступом gap-2 *@
     <div class="card-footer bg-transparent d-flex gap-2">
         @if (!Model.Appointment.IsConfirmed)
         {
+            @* method="post" asp-page-handler="Confirm" asp-route-id="..." — викликає метод OnPostConfirm(id) *@
             <form method="post" asp-page-handler="Confirm" asp-route-id="@Model.Appointment.Id">
+                @* btn btn-success — зелена кнопка підтвердження *@
                 <button type="submit" class="btn btn-success">Підтвердити запис</button>
             </form>
         }
+        @* asp-page="Edit" asp-route-id="..." — посилання на сторінку редагування /Appointments/Edit/{id}; btn btn-primary — синя основна кнопка *@
+        <a asp-page="Edit" asp-route-id="@Model.Appointment.Id" class="btn btn-primary">Редагувати</a>
+        @* asp-page="Index" — повернення до списку; btn btn-secondary — сіра другорядна кнопка *@
         <a asp-page="Index" class="btn btn-secondary">До списку</a>
     </div>
 </div>

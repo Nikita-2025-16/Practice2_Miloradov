@@ -1,27 +1,45 @@
 ﻿@{
+    // ViewContext.RouteData.Values["page"] — дістає шлях поточної відкритої сторінки (наприклад, "/Index" або "/Appointments/Index"), щоб визначити активний пункт меню
     var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
 }
+@* <nav> — панель навігації; navbar-expand-sm — розгортає меню в рядок на екранах від 576px; navbar-light bg-white — світла тема та білий фон; border-bottom box-shadow — нижня межа і легка тінь; mb-4 — зовнішній відступ знизу *@
 <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-4">
+    @* container — центрує вміст меню по ширині сторінки та додає бічні відступи *@
     <div class="container">
+        @* navbar-brand — оформлення логотипу/назви сайту; fw-bold — жирний шрифт; asp-page="/Index" — тег-хелпер посилання на головну сторінку *@
         <a class="navbar-brand fw-bold" asp-page="/Index">Салон «Елеганс»</a>
+        @* navbar-toggler — кнопка-«бургер» для вузьких екранів; data-bs-toggle="collapse" та data-bs-target="#mainMenu" — вказують Bootstrap розгортати блок із id="mainMenu" *@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Меню">
+            @* navbar-toggler-icon — стандартна іконка з трьох смужок для мобільного меню *@
             <span class="navbar-toggler-icon"></span>
         </button>
+        @* collapse navbar-collapse — блок, який ховається на мобільних екранах і відкривається кнопкою вище; id="mainMenu" — прив'язка до data-bs-target *@
         <div class="collapse navbar-collapse" id="mainMenu">
+            @* navbar-nav — список пунктів навігації Bootstrap; me-auto (margin-end: auto) — притискає пункти меню до лівого краю *@
             <ul class="navbar-nav me-auto">
+                @* nav-item — окремий елемент списку меню *@
                 <li class="nav-item">
+                    @* nav-link — стиль посилання меню; тернарний оператор @(page == "/Index" ? ... : "") перевіряє, чи відкрита головна сторінка: якщо так, додає класи Bootstrap active (позначає активний пункт), text-primary (синій колір тексту) та fw-semibold (напівжирний шрифт) *@
                     <a class="nav-link @(page == "/Index" ? "active text-primary fw-semibold" : "")" asp-page="/Index">Головна</a>
                 </li>
+                @* nav-item — елемент списку для розділу записів *@
                 <li class="nav-item">
+                    @* page.StartsWith("/Appointments") — перевіряє, чи починається шлях з "/Appointments" (щоб пункт підсвічувався і на сторінках Create, Edit, Details); active text-primary fw-semibold — робить пункт активним, синім і напівжирним *@
                     <a class="nav-link @(page.StartsWith("/Appointments") ? "active text-primary fw-semibold" : "")" asp-page="/Appointments/Index">Записи</a>
                 </li>
+                @* nav-item — елемент списку для розділу майстрів *@
                 <li class="nav-item">
+                    @* page.StartsWith("/Masters") — підсвічує пункт для всіх сторінок у папці Masters; active text-primary fw-semibold — класи Bootstrap для активного синього напівжирного тексту *@
                     <a class="nav-link @(page.StartsWith("/Masters") ? "active text-primary fw-semibold" : "")" asp-page="/Masters/Info">Майстри</a>
                 </li>
+                @* nav-item — елемент списку для сторінки "Про нас" *@
                 <li class="nav-item">
+                    @* Якщо поточна сторінка "/About", додаються класи Bootstrap: active (активний стан вкладки), text-primary (синій колір тексту), fw-semibold (напівжирний шрифт) *@
                     <a class="nav-link @(page == "/About" ? "active text-primary fw-semibold" : "")" asp-page="/About">Про нас</a>
                 </li>
+                @* nav-item — елемент списку для сторінки "Контакти" *@
                 <li class="nav-item">
+                    @* Якщо поточна сторінка "/Contacts", додаються класи Bootstrap: active (активний стан), text-primary (синій колір), fw-semibold (напівжирний шрифт) *@
                     <a class="nav-link @(page == "/Contacts" ? "active text-primary fw-semibold" : "")" asp-page="/Contacts">Контакти</a>
                 </li>
             </ul>

@@ -1,49 +1,40 @@
+// Підключаємо типи результатів дій (IActionResult, Page, RedirectToPage)
 using BeautySalon.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
+// Простір імен сторінок розділу записів
 namespace BeautySalon.Pages.Appointments;
 
-public class CreateModel : PageModel
+// Клас моделі сторінки додавання запису, успадкований від спільного AppointmentFormModel
+public class CreateModel : AppointmentFormModel
 {
-    [BindProperty]
-    public Appointment Appointment { get; set; } = new()
+    // Обробник GET-запиту при відкритті порожньої форми створення
+    public void OnGet()
     {
-        VisitTime = new DateTime(DateTime.Now.Year, DateTime.Now.Month, DateTime.Now.Day, DateTime.Now.Hour, DateTime.Now.Minute, 0).AddHours(1)
-    };
+        // Задаємо початкову дату візиту — завтра о 10:00 (у межах робочих годин 09:00–20:00)
+        Appointment.VisitTime = DateTime.Today.AddDays(1).AddHours(10);
+    }
 
-    // Список майстрів для випадаючого списку
-    public SelectList MastersList { get; } = new(new[]
-    {
-        "Мельник Олена",
-        "Савченко Ірина",
-        "Кравчук Наталія",
-        "Коваль Олександр"
-    });
-
-    public void OnGet() { }
-
+    // Обробник POST-запиту при натисканні кнопки «Зберегти»
     public IActionResult OnPost()
     {
-        if (string.IsNullOrWhiteSpace(Appointment.ClientName))
-        {
-            ModelState.AddModelError("Appointment.ClientName", "Вкажіть ПІБ клієнта.");
-        }
+        // Прибираємо зайві пробіли з текстових полів
+        NormalizeAppointment();
+        // Виконуємо додаткові серверні перевірки (зайнятість майстра, час фарбування)
+        ValidateBusinessRules();
 
-        // Перевірка, що час візиту не в минулому
-        if (Appointment.VisitTime < DateTime.Now)
-        {
-            ModelState.AddModelError("Appointment.VisitTime", "Час візиту не може бути в минулому.");
-        }
-
+        // Перевіряємо результат усіх атрибутів Data Annotations і бізнес-правил
         if (!ModelState.IsValid)
         {
+            // Якщо є помилки — повторно відображаємо форму зі збереженням введених даних
             return Page();
         }
 
+        // Зберігаємо новий запис у статичному сховищі
         AppointmentStore.Add(Appointment);
+        // Передаємо сповіщення про успішне створення через TempData
         TempData["Message"] = $"Запис для клієнта {Appointment.ClientName} додано.";
+        // Виконуємо перенаправлення на сторінку списку за шаблоном Post-Redirect-Get
         return RedirectToPage("Index");
     }
 }

@@ -1,41 +1,68 @@
 ﻿@page
 @model IndexModel
 @{
+    // Задаємо назву сторінки для вкладки браузера через словник ViewData
     ViewData["Title"] = "Головна";
 }
 
+@* p-5 — великі внутрішні відступи; mb-4 — нижній зовнішній відступ; bg-primary — синій фон; text-white — білий текст; rounded-3 — заокруглені кути; shadow — тінь блока *@
 <div class="p-5 mb-4 bg-primary text-white rounded-3 shadow">
+    @* container-fluid — контейнер на 100% ширини батьківського блока; py-4 — вертикальні внутрішні відступи зверху і знизу *@
     <div class="container-fluid py-4">
+        @* display-5 — великий акцентний заголовок Bootstrap; fw-bold — жирне накреслення шрифту *@
         <h1 class="display-5 fw-bold">Салон краси «Елеганс»</h1>
+        @* col-md-8 — обмежує ширину абзацу до 8 із 12 колонок на середніх екранах; fs-4 — збільшений розмір шрифту (font-size 4) *@
         <p class="col-md-8 fs-4">Онлайн-система для обліку записів клієнтів, розкладу майстрів та переліку послуг. Швидко, зручно, сучасно.</p>
+        @* btn btn-light btn-lg — велика світла кнопка; text-primary fw-bold — синій жирний текст; asp-page="/About" — посилання на сторінку "Про нас" *@
         <a class="btn btn-light btn-lg text-primary fw-bold" asp-page="/About"> Про салон</a>
     </div>
 </div>
 
+@* row — рядок сітки Bootstrap; row-cols-1 — 1 колонка на телефонах; row-cols-md-3 — 3 однакові колонки в ряд на екранах від 768px; g-4 — проміжки (gap) між картками *@
 <div class="row row-cols-1 row-cols-md-3 g-4">
+    @* col — перша колонка сітки Bootstrap *@
     <div class="col">
+        @* card — контейнер картки; h-100 — розтягує картку на 100% висоти колонки; shadow-sm — легка тінь; border-0 — прибирає стандартну рамку картки *@
         <div class="card h-100 shadow-sm border-0">
+            @* card-body — внутрішній блок картки з відступами; text-center — вирівнює весь текст і кнопку по центру *@
             <div class="card-body text-center">
+                @* card-title — заголовок картки; text-primary — синій колір тексту *@
                 <h3 class="card-title text-primary">📝 Записи</h3>
+                @* card-text — стандартний стиль основного тексту всередині картки *@
                 <p class="card-text">Керування візитами клієнтів у вигляді зручної таблиці або карток.</p>
+                @* asp-page="/Appointments/Index" — перехід до списку записів; btn btn-outline-primary — синя контурна кнопка; w-100 — ширина кнопки 100% *@
                 <a asp-page="/Appointments/Index" class="btn btn-outline-primary w-100">Відкрити записи</a>
             </div>
         </div>
     </div>
+
+    @* col — друга колонка сітки Bootstrap *@
     <div class="col">
+        @* card — контейнер картки; h-100 — однакова висота з сусідніми картками; shadow-sm — легка тінь; border-0 — без зовнішньої рамки *@
         <div class="card h-100 shadow-sm border-0">
+            @* card-body — внутрішній контейнер картки; text-center — центрування вмісту по горизонталі *@
             <div class="card-body text-center">
+                @* card-title — заголовок картки; text-success — зелений колір тексту *@
                 <h3 class="card-title text-success">💇‍♀️ Майстри</h3>
+                @* card-text — абзац з описом розділу майстрів *@
                 <p class="card-text">Перегляд інформації про спеціалістів нашого салону.</p>
+                @* asp-page="/Masters/Info" — перехід на сторінку майстрів; btn btn-outline-success — зелена контурна кнопка; w-100 — на всю ширину картки *@
                 <a asp-page="/Masters/Info" class="btn btn-outline-success w-100">Список майстрів</a>
             </div>
         </div>
     </div>
+
+    @* col — третя колонка сітки Bootstrap *@
     <div class="col">
+        @* card — контейнер картки; h-100 — висота 100% від висоти рядка; shadow-sm — легка тінь; border-0 — прибирає рамку *@
         <div class="card h-100 shadow-sm border-0">
+            @* card-body — внутрішня область картки з відступами; text-center — вирівнювання елементів по центру *@
             <div class="card-body text-center">
+                @* card-title — заголовок картки; text-info — блакитний колір тексту *@
                 <h3 class="card-title text-info">📍 Контакти</h3>
+                @* card-text — абзац з описом розділу контактів *@
                 <p class="card-text">Контактна інформація, графік роботи та адреса салону.</p>
+                @* asp-page="/Contacts" — перехід на сторінку контактів; btn btn-outline-info — блакитна контурна кнопка; w-100 — розтягує кнопку на всю ширину *@
                 <a asp-page="/Contacts" class="btn btn-outline-info w-100">Переглянути контакти</a>
             </div>
         </div>

@@ -1,39 +1,56 @@
 ﻿<!DOCTYPE html>
 <html lang="uk">
 <head>
+    @* charset="utf-8" — задає кодування UTF-8 для коректного відображення кирилиці *@
     <meta charset="utf-8" />
+    @* viewport — адаптує масштаб сторінки під ширину екрана телефону або ПК *@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* @ViewData["Title"] — підставляє назву конкретної сторінки у заголовок вкладки браузера *@
     <title>@ViewData["Title"] – Салон краси «Елеганс»</title>
+    @* Підключаємо локальний файл стилів фреймворку Bootstrap *@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    @* asp-append-version="true" — додає хеш-версію до URL файлу site.css, щоб браузер не тримав старий кеш *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header>
+        @* <partial name="_Menu" /> — вбудовує розмітку навігаційної панелі з файлу _Menu.cshtml *@
         <partial name="_Menu" />
+        @* RenderSection("Header", required: false) — виводить необов'язкову верхню секцію сторінки (використовується на Index) *@
         @RenderSection("Header", required: false)
     </header>
 
+    @* container — обмежує ширину основного вмісту сторінки за сіткою Bootstrap *@
     <div class="container">
+        @* Перевірка TempData["Message"] is string msg — зчитує одноразове повідомлення після перенаправлення (PRG) *@
         @if (TempData["Message"] is string msg)
         {
+            @* alert alert-success — зелений блок сповіщення Bootstrap; alert-dismissible fade show — дозволяє плавно закрити повідомлення *@
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 @msg
+                @* btn-close — іконка хрестика; data-bs-dismiss="alert" — атрибут Bootstrap для закриття сповіщення при натисканні *@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
             </div>
         }
+        @* pb-3 (padding-bottom: 1rem) — нижній внутрішній відступ; @RenderBody() — місце вставки основного вмісту кожної сторінки *@
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
+    @* border-top — верхня рамка; footer — притискання до низу через site.css; text-muted — сірий колір тексту; mt-5 py-3 — зовнішній та внутрішній відступи *@
     <footer class="border-top footer text-muted mt-5 py-3">
         <div class="container">
+            @* @DateTime.Now.Year — динамічно виводить поточний рік *@
             &copy; @DateTime.Now.Year – Салон краси «Елеганс» (Мілорадов Н.)
         </div>
     </footer>
 
+    @* Підключаємо бібліотеку jQuery (потрібна для роботи валідації) *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    @* Підключаємо JavaScript-компоненти Bootstrap (мобільне меню, закриття сповіщень) *@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @* RenderSectionAsync("Scripts", required: false) — підключає скрипти конкретної сторінки (наприклад, _ValidationScriptsPartial) *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
