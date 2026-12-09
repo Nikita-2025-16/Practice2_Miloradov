@@ -1,0 +1,40 @@
+﻿@page
+@* Пов'язуємо розмітку з класом моделі IndexModel розділу майстрів *@
+@model BeautySalon.Pages.Masters.IndexModel
+@{
+    // Задаємо заголовок сторінки для вкладки браузера
+    ViewData["Title"] = "Майстри салону";
+}
+
+@* Заголовок сторінки зеленого кольору (text-success) із нижнім відступом (mb-3) *@
+<h1 class="h3 mb-3 text-success">@ViewData["Title"]</h1>
+
+@* Таблиця Bootstrap із підсвічуванням рядків при наведенні (table-hover) та тінню (shadow-sm) *@
+<table class="table table-hover align-middle shadow-sm">
+    @* Темна шапка таблиці *@
+    <thead class="table-dark">
+        <tr>
+            <th>ПІБ майстра</th>
+            <th>Спеціалізація</th>
+            <th>Телефон</th>
+            @* Вирівнювання заголовка колонки по правому краю *@
+            <th class="text-end">Кількість записів</th>
+        </tr>
+    </thead>
+    <tbody>
+        @* Перебираємо всіх майстрів, завантажених із бази даних *@
+        @foreach (var m in Model.Rows)
+        {
+            <tr>
+                @* Виводимо ПІБ майстра жирним шрифтом *@
+                <td class="fw-bold">@m.FullName</td>
+                @* Виводимо спеціалізацію *@
+                <td>@m.Specialization</td>
+                @* Виводимо контактний телефон *@
+                <td>@m.Phone</td>
+                @* Виводимо кількість записів до цього майстра синім жирним шрифтом *@
+                <td class="text-end text-primary fw-bold">@m.AppointmentCount</td>
+            </tr>
+        }
+    </tbody>
+</table>

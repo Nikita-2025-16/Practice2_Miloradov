@@ -1,64 +1,72 @@
-// Підключаємо моделі та сховище даних
+// Підключаємо моделі та тимчасове сховище проєкту
 using BeautySalon.Models;
-// Підключаємо типи результатів дій (IActionResult, NotFound, Page, RedirectToPage)
+// Підключаємо інтерфейс результатів дій сторінки (IActionResult)
 using Microsoft.AspNetCore.Mvc;
 
-// Простір імен сторінок розділу записів
+// Оголошуємо простір імен для сторінок записів
 namespace BeautySalon.Pages.Appointments;
 
-// Клас моделі сторінки редагування, який успадковує спільну логіку від AppointmentFormModel
+// Клас моделі сторінки редагування запису, успадкований від AppointmentFormModel
 public class EditModel : AppointmentFormModel
 {
-    // Обробник GET-запиту, який отримує ідентифікатор запису з маршруту
+    // Обробник GET-запиту: завантажує наявний запис у форму за його ідентифікатором
     public IActionResult OnGet(int id)
     {
         // Шукаємо запис у сховищі за переданим id
-        var item = AppointmentStore.Find(id);
-        // Якщо запис не знайдено, повертаємо сторінку помилки 404
-        if (item == null) return NotFound();
+        var existing = AppointmentStore.GetById(id);
+        // Якщо запис не знайдено — повертаємо сторінку помилки 404
+        if (existing is null) return NotFound();
 
-        // Створюємо копію об'єкта для форми, щоб помилки редагування не змінили запис у пам'яті до збереження
+        // Копіюємо дані знайденого запису у властивість Appointment для відображення у формі
         Appointment = new Appointment
         {
-            Id = item.Id,
-            ClientName = item.ClientName,
-            Phone = item.Phone,
-            ServiceName = item.ServiceName,
-            MasterName = item.MasterName,
-            VisitTime = item.VisitTime,
-            Price = item.Price,
-            Notes = item.Notes,
-            IsConfirmed = item.IsConfirmed
+            // Переносимо ідентифікатор запису
+            Id = existing.Id,
+            // Переносимо ПІБ клієнта
+            ClientName = existing.ClientName,
+            // Переносимо номер телефону
+            Phone = existing.Phone,
+            // Переносимо назву послуги
+            ServiceName = existing.ServiceName,
+            // Переносимо числовий ідентифікатор майстра
+            MasterId = existing.MasterId,
+            // Переносимо дату та час візиту
+            VisitTime = existing.VisitTime,
+            // Переносимо вартість послуги
+            Price = existing.Price,
+            // Переносимо текст примітки
+            Notes = existing.Notes,
+            // Переносимо статус підтвердження запису
+            IsConfirmed = existing.IsConfirmed
         };
 
-        // Відображаємо сторінку з заповненою формою
+        // Відображаємо сторінку редагування із заповненими полями
         return Page();
     }
 
-    // Обробник POST-запиту для збереження відредагованого запису
-    public IActionResult OnPost(int id)
+    // Обробник POST-запиту: перевіряє та зберігає відредаговані дані запису
+    public IActionResult OnPost()
     {
-        // Перевіряємо, чи існує запис із таким id у сховищі
-        if (AppointmentStore.Find(id) == null) return NotFound();
-
-        // Жорстко задаємо Id із маршруту для захисту від підміни ідентифікатора (overposting)
-        Appointment.Id = id;
-        // Очищаємо зайві пробіли у текстових полях
+        // Очищаємо зайві пробіли по краях текстових полів
         NormalizeAppointment();
-        // Виконуємо додаткові бізнес-перевірки (зайнятість майстра, час фарбування)
+        // Виконуємо додаткові серверні бізнес-перевірки
         ValidateBusinessRules();
 
-        // Якщо є помилки валідації атрибутів або бізнес-правил — повертаємо форму з помилками
+        // Якщо модель містить помилки валідації — повертаємо сторінку з повідомленнями
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        // Оновлюємо запис у статичному сховищі
-        AppointmentStore.Update(Appointment);
-        // Записуємо повідомлення про успішне оновлення у TempData
-        TempData["Message"] = $"Запис №{Appointment.Id} для клієнта {Appointment.ClientName} оновлено.";
-        // Перенаправляємо на сторінку списку за шаблоном Post-Redirect-Get
+        // Оновлюємо запис у сховищі; якщо його вже видалено — повертаємо 404
+        if (!AppointmentStore.Update(Appointment))
+        {
+            return NotFound();
+        }
+
+        // Зберігаємо одноразове сповіщення про успішне оновлення
+        TempData["Message"] = $"Запис №{Appointment.Id} ({Appointment.ClientName}) оновлено.";
+        // Перенаправляємо користувача на сторінку списку записів
         return RedirectToPage("Index");
     }
 }

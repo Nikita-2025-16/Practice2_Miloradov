@@ -1,5 +1,5 @@
 ﻿@{
-    // ViewContext.RouteData.Values["page"] — дістає шлях поточної відкритої сторінки (наприклад, "/Index" або "/Appointments/Index"), щоб визначити активний пункт меню
+    // ViewContext.RouteData.Values["page"] — дістає шлях поточної відкритої сторінки (наприклад, "/Index" або "/Masters/Index"), щоб визначити активний пункт меню
     var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
 }
 @* <nav> — панель навігації; navbar-expand-sm — розгортає меню в рядок на екранах від 576px; navbar-light bg-white — світла тема та білий фон; border-bottom box-shadow — нижня межа і легка тінь; mb-4 — зовнішній відступ знизу *@
@@ -24,13 +24,13 @@
                 </li>
                 @* nav-item — елемент списку для розділу записів *@
                 <li class="nav-item">
-                    @* page.StartsWith("/Appointments") — перевіряє, чи починається шлях з "/Appointments" (щоб пункт підсвічувався і на сторінках Create, Edit, Details); active text-primary fw-semibold — робить пункт активним, синім і напівжирним *@
+                    @* page.StartsWith("/Appointments") — перевіряє, чи починається шлях з "/Appointments" (щоб пункт підсвічувався і на сторінках Create, Edit, Details); asp-page="/Appointments/Index" — перехід до списку записів; active text-primary fw-semibold — класи для активного пункту *@
                     <a class="nav-link @(page.StartsWith("/Appointments") ? "active text-primary fw-semibold" : "")" asp-page="/Appointments/Index">Записи</a>
                 </li>
                 @* nav-item — елемент списку для розділу майстрів *@
                 <li class="nav-item">
-                    @* page.StartsWith("/Masters") — підсвічує пункт для всіх сторінок у папці Masters; active text-primary fw-semibold — класи Bootstrap для активного синього напівжирного тексту *@
-                    <a class="nav-link @(page.StartsWith("/Masters") ? "active text-primary fw-semibold" : "")" asp-page="/Masters/Info">Майстри</a>
+                    @* page.StartsWith("/Masters") — підсвічує пункт для всіх сторінок у папці Masters; asp-page="/Masters/Index" — перехід на нову сторінку списку майстрів із бази даних; active text-primary fw-semibold — робить вкладку активною, синьою та напівжирною *@
+                    <a class="nav-link @(page.StartsWith("/Masters") ? "active text-primary fw-semibold" : "")" asp-page="/Masters/Index">Майстри</a>
                 </li>
                 @* nav-item — елемент списку для сторінки "Про нас" *@
                 <li class="nav-item">
@@ -39,7 +39,7 @@
                 </li>
                 @* nav-item — елемент списку для сторінки "Контакти" *@
                 <li class="nav-item">
-                    @* Якщо поточна сторінка "/Contacts", додаються класи Bootstrap: active (активний стан), text-primary (синій колір), fw-semibold (напівжирний шрифт) *@
+                    @* Якщо поточна сторінка "/Contacts", додаються класи Bootstrap: active (активний стан), text-primary (синій колір тексту), fw-semibold (напівжирний шрифт) *@
                     <a class="nav-link @(page == "/Contacts" ? "active text-primary fw-semibold" : "")" asp-page="/Contacts">Контакти</a>
                 </li>
             </ul>

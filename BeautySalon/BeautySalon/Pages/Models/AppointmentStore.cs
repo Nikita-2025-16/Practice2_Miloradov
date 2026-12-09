@@ -1,56 +1,147 @@
-﻿// Простір імен моделей проєкту
+﻿// Оголошуємо простір імен для моделей проєкту
 namespace BeautySalon.Models;
 
-// Статичний клас-сховище записів клієнтів у пам'яті застосунку
+// Статичний клас тимчасового сховища записів у пам'яті програми
 public static class AppointmentStore
 {
-    // Початковий список тестових записів із коректними номерами (+380...) та робочими годинами
+    // Приватний список початкових записів клієнтів із прив'язкою до числових кодів майстрів (MasterId)
     private static readonly List<Appointment> _items = new()
     {
-        new() { Id = 1, ClientName = "Коваленко Марія", Phone = "+380501112233", MasterName = "Мельник Олена", ServiceName = "Жіноча стрижка", VisitTime = DateTime.Today.AddDays(1).AddHours(10), Price = 650, IsConfirmed = true },
-        new() { Id = 2, ClientName = "Бондаренко Анна", Phone = "+380974445566", MasterName = "Савченко Ірина", ServiceName = "Манікюр", VisitTime = DateTime.Today.AddDays(1).AddHours(12), Price = 550 },
-        new() { Id = 3, ClientName = "Ткаченко Вікторія", Phone = "+380637778899", MasterName = "Кравчук Наталія", ServiceName = "Чистка обличчя", VisitTime = DateTime.Today.AddDays(2).AddHours(14), Price = 900 },
-        new() { Id = 4, ClientName = "Шевченко Ігор", Phone = "+380990001122", MasterName = "Коваль Олександр", ServiceName = "Чоловіча стрижка", VisitTime = DateTime.Today.AddDays(2).AddHours(16), Price = 450, IsConfirmed = true },
-        new() { Id = 5, ClientName = "Лисенко Оксана", Phone = "+380672223344", MasterName = "Мельник Олена", ServiceName = "Фарбування волосся", VisitTime = DateTime.Today.AddDays(3).AddHours(11), Price = 1400 },
-        new() { Id = 6, ClientName = "Павленко Діана", Phone = "+380935556677", MasterName = "Савченко Ірина", ServiceName = "Педикюр класичний", VisitTime = DateTime.Today.AddDays(4).AddHours(15), Price = 600 }
+        // Перший тестовий запис (закріплений за майстром із MasterId = 1)
+        new Appointment
+        {
+            // Унікальний ідентифікатор запису
+            Id = 1,
+            // ПІБ клієнта
+            ClientName = "Коваленко Марія",
+            // Контактний номер телефону
+            Phone = "+380501112233",
+            // Назва обраної послуги
+            ServiceName = "Жіноча стрижка",
+            // Ідентифікатор майстра зі списку майстрів
+            MasterId = 1,
+            // Дата та час візиту (завтра о 10:00)
+            VisitTime = DateTime.Today.AddDays(1).AddHours(10),
+            // Вартість послуги у гривнях
+            Price = 650m,
+            // Статус підтвердження запису
+            IsConfirmed = true
+        },
+        // Другий тестовий запис (закріплений за майстром із MasterId = 2)
+        new Appointment
+        {
+            // Унікальний ідентифікатор запису
+            Id = 2,
+            // ПІБ клієнта
+            ClientName = "Бондаренко Анна",
+            // Контактний номер телефону
+            Phone = "+380672223344",
+            // Назва обраної послуги
+            ServiceName = "Манікюр",
+            // Ідентифікатор майстра зі списку майстрів
+            MasterId = 2,
+            // Дата та час візиту (завтра о 12:00)
+            VisitTime = DateTime.Today.AddDays(1).AddHours(12),
+            // Вартість послуги у гривнях
+            Price = 550m,
+            // Необов'язкова примітка до запису
+            Notes = "Покриття гель-лаком",
+            // Запис очікує підтвердження
+            IsConfirmed = false
+        },
+        // Третій тестовий запис (закріплений за майстром із MasterId = 3)
+        new Appointment
+        {
+            // Унікальний ідентифікатор запису
+            Id = 3,
+            // ПІБ клієнта
+            ClientName = "Ткаченко Вікторія",
+            // Контактний номер телефону
+            Phone = "+380633334455",
+            // Назва обраної послуги
+            ServiceName = "Чистка обличчя",
+            // Ідентифікатор майстра зі списку майстрів
+            MasterId = 3,
+            // Дата та час візиту (післязавтра о 14:00)
+            VisitTime = DateTime.Today.AddDays(2).AddHours(14),
+            // Вартість послуги у гривнях
+            Price = 900m,
+            // Запис підтверджено
+            IsConfirmed = true
+        }
     };
 
-    // Повертає весь список записів лише для читання
-    public static IReadOnlyList<Appointment> GetAll() => _items;
+    // Метод повертає всі записи, відсортовані за датою та часом візиту
+    public static List<Appointment> GetAll() =>
+        _items.OrderBy(a => a.VisitTime).ToList();
 
-    // Шукає запис за ідентифікатором або повертає null, якщо його немає
-    public static Appointment? Find(int id) => _items.FirstOrDefault(a => a.Id == id);
+    // Метод знаходить запис за його ідентифікатором або повертає null, якщо запис не знайдено
+    public static Appointment? GetById(int id) =>
+        _items.FirstOrDefault(a => a.Id == id);
 
-    // Додає новий запис, автоматично призначаючи йому наступний вільний Id
-    public static void Add(Appointment a)
+    // Метод додає новий запис до списку з автоматичною генерацією наступного Id
+    public static void Add(Appointment item)
     {
-        // Обчислюємо максимальний наявний Id і збільшуємо на 1
-        a.Id = _items.Count == 0 ? 1 : _items.Max(x => x.Id) + 1;
-        // Додаємо об'єкт до списку
-        _items.Add(a);
+        // Визначаємо новий унікальний ідентифікатор на основі максимального наявного Id
+        item.Id = _items.Count == 0 ? 1 : _items.Max(a => a.Id) + 1;
+        // Фіксуємо поточний час створення запису
+        item.CreatedAt = DateTime.Now;
+        // Додаємо об'єкт до колекції
+        _items.Add(item);
     }
 
-    // Оновлює поля наявного запису під час редагування
-    public static bool Update(Appointment updated)
+    // Метод оновлює поля наявного запису після редагування у формі
+    public static bool Update(Appointment item)
     {
-        // Знаходимо запис у списку за його Id
-        var existing = Find(updated.Id);
-        // Якщо запис не знайдено, повертаємо false
-        if (existing == null) return false;
+        // Шукаємо запис у списку за його Id
+        var existing = GetById(item.Id);
+        // Якщо запис не знайдено — повертаємо false
+        if (existing is null) return false;
 
-        // Оновлюємо всі редаговані властивості запису
-        existing.ClientName = updated.ClientName;
-        existing.Phone = updated.Phone;
-        existing.ServiceName = updated.ServiceName;
-        existing.MasterName = updated.MasterName;
-        existing.VisitTime = updated.VisitTime;
-        existing.Price = updated.Price;
-        existing.Notes = updated.Notes;
-        existing.IsConfirmed = updated.IsConfirmed;
+        // Оновлюємо ПІБ клієнта
+        existing.ClientName = item.ClientName;
+        // Оновлюємо номер телефону
+        existing.Phone = item.Phone;
+        // Оновлюємо назву послуги
+        existing.ServiceName = item.ServiceName;
+        // Оновлюємо числовий код обраного майстра
+        existing.MasterId = item.MasterId;
+        // Оновлюємо дату та час візиту
+        existing.VisitTime = item.VisitTime;
+        // Оновлюємо вартість послуги
+        existing.Price = item.Price;
+        // Оновлюємо текст примітки
+        existing.Notes = item.Notes;
+        // Оновлюємо статус підтвердження запису
+        existing.IsConfirmed = item.IsConfirmed;
+
         // Повертаємо true як ознаку успішного оновлення
         return true;
     }
 
-    // Видаляє запис за його Id і повертає true, якщо видалення відбулося
-    public static bool Remove(int id) => _items.RemoveAll(a => a.Id == id) > 0;
+    // Метод видаляє запис зі списку за його ідентифікатором
+    public static bool Delete(int id)
+    {
+        // Знаходимо потрібний запис
+        var existing = GetById(id);
+        // Якщо запис відсутній — повертаємо false
+        if (existing is null) return false;
+
+        // Видаляємо знайдений об'єкт зі списку та повертаємо результат операції
+        return _items.Remove(existing);
+    }
+
+    // Метод встановлює статус підтвердження запису (IsConfirmed = true)
+    public static bool Confirm(int id)
+    {
+        // Знаходимо запис за ідентифікатором
+        var existing = GetById(id);
+        // Якщо запис не знайдено — повертаємо false
+        if (existing is null) return false;
+
+        // Позначаємо запис як підтверджений
+        existing.IsConfirmed = true;
+        // Повертаємо true після зміни статусу
+        return true;
+    }
 }

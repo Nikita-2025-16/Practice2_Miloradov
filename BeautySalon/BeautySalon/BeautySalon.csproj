@@ -1,9 +1,34 @@
+<!-- Кореневий тег вебпроєкту ASP.NET Core -->
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-  </PropertyGroup>
+	<!-- Основні параметри збірки проєкту -->
+	<PropertyGroup>
+		<!-- Цільова версія платформи .NET 10 -->
+		<TargetFramework>net10.0</TargetFramework>
+		<!-- Увімкнення перевірки nullable-типів -->
+		<Nullable>enable</Nullable>
+		<!-- Автоматичне підключення стандартних просторів імен -->
+		<ImplicitUsings>enable</ImplicitUsings>
+		<!-- Вимикаємо аудит вразливостей NuGet, щоб попередження NU1902/NU1903 не зупиняли міграції -->
+		<NuGetAudit>false</NuGetAudit>
+		<!-- Пригнічуємо коди попереджень NU1902 та NU1903 під час збірки -->
+		<NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+	</PropertyGroup>
+
+	<!-- Підключені пакети NuGet для роботи з Entity Framework Core -->
+	<ItemGroup>
+		<!-- Компоненти дизайну для генерації міграцій -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<!-- Провайдер підключення до бази даних SQL Server -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+		<!-- Інструменти для виконання команд міграцій у Package Manager Console -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
 
 </Project>

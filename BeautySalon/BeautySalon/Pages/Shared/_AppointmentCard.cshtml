@@ -31,7 +31,8 @@
         @* card-subtitle mb-2 text-muted — приглушений підзаголовок картки з назвою послуги *@
         <h6 class="card-subtitle mb-2 text-muted">@Model.ServiceName</h6>
         @* card-text mb-1 — абзац картки зі зменшеним нижнім відступом *@
-        <p class="card-text mb-1"><strong>Майстер:</strong> @Model.MasterName</p>
+        @* Виводимо ПІБ майстра через навігаційну властивість Master *@
+        <p class="card-text mb-1"><strong>Майстер:</strong> @(Model.Master?.FullName ?? "Не вказано")</p>
         @* small — зменшений розмір шрифту для телефону *@
         <p class="card-text mb-1 small"><strong>Телефон:</strong> @Model.Phone</p>
         @* ToString("dd.MM.yyyy HH:mm") — форматує дату та час без секунд *@

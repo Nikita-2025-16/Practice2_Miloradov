@@ -8,6 +8,10 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Localization;
 // Підключаємо налаштування кодувальника вебсторінок
 using Microsoft.Extensions.WebEncoders;
+// Підключаємо Data для доступу до AppDbContext та DbInitializer
+using BeautySalon.Data;
+// Підключаємо EntityFrameworkCore для методу UseSqlServer
+using Microsoft.EntityFrameworkCore;
 
 // Створюємо будівельник вебзастосунку ASP.NET Core
 var builder = WebApplication.CreateBuilder(args);
@@ -38,8 +42,23 @@ builder.Services.Configure<WebEncoderOptions>(options =>
     options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All);
 });
 
+// РЕЄСТРАЦІЯ КОНТЕКСТУ БАЗИ ДАНИХ У DI-КОНТЕЙНЕРІ
+builder.Services.AddDbContext<AppDbContext>(options =>
+    // Зчитуємо рядок підключення з appsettings.json і вказуємо, що використовуємо SQL Server
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // Збираємо екземпляр застосунку
 var app = builder.Build();
+
+// ПОЧАТКОВЕ ЗАПОВНЕННЯ БАЗИ ДАНИХ (SEED)
+// Створюємо тимчасову область (Scope) для отримання сервісів
+using (var scope = app.Services.CreateScope())
+{
+    // Отримуємо екземпляр AppDbContext із контейнера
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // Викликаємо метод Seed для застосування міграцій та наповнення даними
+    DbInitializer.Seed(db);
+}
 
 // Клонуємо українську культуру, але встановлюємо крапку як розділювач дробової частини для input type="number"
 var culture = (CultureInfo)CultureInfo.GetCultureInfo("uk-UA").Clone();

@@ -36,8 +36,9 @@
             <dt class="col-sm-4">Послуга</dt>
             <dd class="col-sm-8">@Model.Appointment.ServiceName</dd>
 
-            <dt class="col-sm-4">Майстер</dt>
-            <dd class="col-sm-8">@Model.Appointment.MasterName</dd>
+            @* Виводимо ідентифікатор обраного майстра  *@
+            <dt class="col-sm-4">Майстер (ID)</dt>
+            <dd class="col-sm-8">@Model.Appointment.MasterId</dd>
 
             <dt class="col-sm-4">Час візиту</dt>
             <dd class="col-sm-8">@Model.Appointment.VisitTime.ToString("dd.MM.yyyy HH:mm")</dd>

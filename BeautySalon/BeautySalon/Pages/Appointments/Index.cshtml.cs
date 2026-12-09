@@ -1,58 +1,59 @@
-using System.Text;
+// Підключаємо контекст бази даних AppDbContext
+using BeautySalon.Data;
+// Підключаємо модель Appointment
 using BeautySalon.Models;
+// Підключаємо атрибути прив'язки даних ([BindProperty])
 using Microsoft.AspNetCore.Mvc;
+// Підключаємо базовий клас сторінки Razor Pages
 using Microsoft.AspNetCore.Mvc.RazorPages;
+// Підключаємо методи EF Core для асинхронних запитів (Include, ToListAsync)
+using Microsoft.EntityFrameworkCore;
 
+// Оголошуємо простір імен для сторінок записів
 namespace BeautySalon.Pages.Appointments;
 
+// Клас моделі головної сторінки списку записів
 public class IndexModel : PageModel
 {
+    // Приватне поле для збереження посилання на контекст бази даних
+    private readonly AppDbContext _db;
+
+    // Конструктор сторінки: ASP.NET Core автоматично передає сюди AppDbContext через DI
+    public IndexModel(AppDbContext db)
+    {
+        // Зберігаємо отриманий контекст у поле класу
+        _db = db;
+    }
+
+    // Властивість для рядка пошуку, яка зчитується з параметрів GET-запиту (?Search=...)
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
-    public IReadOnlyList<Appointment> Appointments { get; private set; } = new List<Appointment>();
+    // Список записів, який передається у розмітку Index.cshtml для відображення
+    public List<Appointment> Appointments { get; private set; } = new();
 
-    public void OnGet()
+    // Асинхронний обробник GET-запиту (викликається під час відкриття сторінки)
+    public async Task OnGetAsync()
     {
-        var allItems = AppointmentStore.GetAll();
+        // Формуємо початковий запит до таблиці Appointments і підвантажуємо пов'язані дані з таблиці Masters (JOIN)
+        var query = _db.Appointments
+            .Include(a => a.Master)
+            .AsQueryable();
 
-        // Фільтрація списку за клієнтом, послугою або телефоном
+        // Перевіряємо, чи ввів користувач текст у поле пошуку
         if (!string.IsNullOrWhiteSpace(Search))
         {
-            Appointments = allItems.Where(a =>
-                a.ClientName.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
-                a.ServiceName.Contains(Search, StringComparison.OrdinalIgnoreCase) ||
-                a.Phone.Contains(Search)).ToList();
-        }
-        else
-        {
-            Appointments = allItems;
-        }
-    }
-
-    // Видалення запису за ідентифікатором
-    public IActionResult OnPostDelete(int id)
-    {
-        TempData["Message"] = AppointmentStore.Remove(id) ? "Запис видалено." : "Запис не знайдено.";
-        return RedirectToPage();
-    }
-
-    // Експорт списку записів у CSV-файл (UTF-8 з BOM)
-    public IActionResult OnGetExport()
-    {
-        var sb = new StringBuilder();
-        sb.AppendLine("Id;Клієнт;Телефон;Послуга;Майстер;Час візиту;Вартість;Статус");
-
-        foreach (var a in AppointmentStore.GetAll())
-        {
-            string status = a.IsConfirmed ? "Підтверджено" : "Очікує";
-            sb.AppendLine($"{a.Id};{a.ClientName};{a.Phone};{a.ServiceName};{a.MasterName};{a.VisitTime:dd.MM.yyyy HH:mm};{a.Price:F2};{status}");
+            // Фільтруємо записи за ПІБ клієнта, назвою послуги, телефоном або ПІБ майстра
+            query = query.Where(a =>
+                a.ClientName.Contains(Search) ||
+                a.ServiceName.Contains(Search) ||
+                a.Phone.Contains(Search) ||
+                (a.Master != null && a.Master.FullName.Contains(Search)));
         }
 
-        var preamble = Encoding.UTF8.GetPreamble();
-        var body = Encoding.UTF8.GetBytes(sb.ToString());
-        var bytes = preamble.Concat(body).ToArray();
-
-        return File(bytes, "text/csv; charset=utf-8", "appointments.csv");
+        // Сортуємо записи за часом візиту та асинхронно завантажуємо результат із БД у список
+        Appointments = await query
+            .OrderBy(a => a.VisitTime)
+            .ToListAsync();
     }
 }

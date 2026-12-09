@@ -35,13 +35,14 @@
 </div>
 
 <div class="mb-3">
-    @* Підпис із [Display(Name = "Майстер")] *@
-    <label asp-for="Appointment.MasterName" class="form-label"></label> <span class="text-danger">*</span>
-    @* Випадаючий список майстрів із властивості Model.MastersList *@
-    <select asp-for="Appointment.MasterName" asp-items="Model.MastersList" class="form-select">
+    @* Підпис поля "Майстер" із моделі *@
+    <label asp-for="Appointment.MasterId" class="form-label"></label> <span class="text-danger">*</span>
+    @* Випадаючий список майстрів, який передає числовий Id у властивість Appointment.MasterId *@
+    <select asp-for="Appointment.MasterId" asp-items="Model.MastersList" class="form-select">
         <option value="">-- Оберіть майстра --</option>
     </select>
-    <span asp-validation-for="Appointment.MasterName" class="text-danger small"></span>
+    @* Виведення повідомлення про помилку вибору майстра *@
+    <span asp-validation-for="Appointment.MasterId" class="text-danger small"></span>
 </div>
 
 @* row — рядок сітки Bootstrap для розміщення дати та ціни поруч *@
