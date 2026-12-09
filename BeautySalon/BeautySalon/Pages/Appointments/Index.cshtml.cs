@@ -1,59 +1,43 @@
-// Підключаємо контекст бази даних AppDbContext
-using BeautySalon.Data;
-// Підключаємо модель Appointment
-using BeautySalon.Models;
-// Підключаємо атрибути прив'язки даних ([BindProperty])
+// Підключаємо простір імен для атрибутів та класів ASP.NET Core MVC
 using Microsoft.AspNetCore.Mvc;
-// Підключаємо базовий клас сторінки Razor Pages
+// Підключаємо базовий клас PageModel для роботи зі сторінками Razor Pages
 using Microsoft.AspNetCore.Mvc.RazorPages;
-// Підключаємо методи EF Core для асинхронних запитів (Include, ToListAsync)
+// Підключаємо Entity Framework Core для методів Include, OrderBy та ToListAsync
 using Microsoft.EntityFrameworkCore;
+// Підключаємо простір імен контексту бази даних AppDbContext
+using BeautySalon.Data;
+// Підключаємо простір імен моделей сутностей (Appointment, Master)
+using BeautySalon.Models;
 
-// Оголошуємо простір імен для сторінок записів
+// Оголошуємо простір імен для сторінок розділу Appointments
 namespace BeautySalon.Pages.Appointments;
 
-// Клас моделі головної сторінки списку записів
+// Клас моделі сторінки списку записів клієнтів
 public class IndexModel : PageModel
 {
-    // Приватне поле для збереження посилання на контекст бази даних
-    private readonly AppDbContext _db;
+    // Приватне поле для зберігання посилання на контекст бази даних
+    private readonly AppDbContext _context;
 
-    // Конструктор сторінки: ASP.NET Core автоматично передає сюди AppDbContext через DI
-    public IndexModel(AppDbContext db)
+    // Конструктор класу, який отримує AppDbContext через впровадження залежностей (DI)
+    public IndexModel(AppDbContext context)
     {
-        // Зберігаємо отриманий контекст у поле класу
-        _db = db;
+        // Зберігаємо переданий екземпляр контексту у приватне поле
+        _context = context;
     }
 
-    // Властивість для рядка пошуку, яка зчитується з параметрів GET-запиту (?Search=...)
-    [BindProperty(SupportsGet = true)]
-    public string? Search { get; set; }
+    // Властивість-список записів у множині (вимога Рівня 2) для відображення в таблиці
+    public IList<Appointment> Appointments { get; set; } = default!;
 
-    // Список записів, який передається у розмітку Index.cshtml для відображення
-    public List<Appointment> Appointments { get; private set; } = new();
-
-    // Асинхронний обробник GET-запиту (викликається під час відкриття сторінки)
+    // Асинхронний обробник GET-запиту при відкритті сторінки /Appointments
     public async Task OnGetAsync()
     {
-        // Формуємо початковий запит до таблиці Appointments і підвантажуємо пов'язані дані з таблиці Masters (JOIN)
-        var query = _db.Appointments
+        // Завантажуємо всі записи з таблиці Appointments у список
+        Appointments = await _context.Appointments
+            // Підвантажуємо пов'язані дані майстра (ПІБ та спеціалізацію) з таблиці Masters
             .Include(a => a.Master)
-            .AsQueryable();
-
-        // Перевіряємо, чи ввів користувач текст у поле пошуку
-        if (!string.IsNullOrWhiteSpace(Search))
-        {
-            // Фільтруємо записи за ПІБ клієнта, назвою послуги, телефоном або ПІБ майстра
-            query = query.Where(a =>
-                a.ClientName.Contains(Search) ||
-                a.ServiceName.Contains(Search) ||
-                a.Phone.Contains(Search) ||
-                (a.Master != null && a.Master.FullName.Contains(Search)));
-        }
-
-        // Сортуємо записи за часом візиту та асинхронно завантажуємо результат із БД у список
-        Appointments = await query
+            // Сортуємо записи за датою та часом візиту від найближчих
             .OrderBy(a => a.VisitTime)
+            // Асинхронно виконуємо SQL-запит і повертаємо результат у вигляді списку
             .ToListAsync();
     }
 }

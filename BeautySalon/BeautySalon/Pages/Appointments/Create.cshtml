@@ -1,34 +1,148 @@
-﻿@* Вказуємо, що файл є сторінкою Razor (ОБОВ'ЯЗКОВО ПЕРШИЙ РЯДОК) *@
+@* Вказуємо, що файл є сторінкою Razor Pages *@
 @page
-@* Пов'язуємо розмітку з класом моделі CreateModel *@
+@* Прив'язуємо сторінку до класу моделі CreateModel *@
 @model BeautySalon.Pages.Appointments.CreateModel
+
+@* Відкриваємо блок C#-коду для встановлення заголовка *@
 @{
-    // Встановлюємо заголовок сторінки
-    ViewData["Title"] = "Новий запис";
+    @* Задаємо заголовок сторінки *@
+    ViewData["Title"] = "Новий запис клієнта";
+    @* Закриваємо блок C#-коду *@
 }
 
-@* Заголовок сторінки додавання *@
-<h1 class="h3 mb-3">Новий запис клієнта</h1>
-
-@* Сітка Bootstrap для зручної ширини форми *@
+@* Сітка Bootstrap для обмеження ширини форми шістьма колонками на середніх екранах *@
 <div class="row">
-    @* Колонка на половину екрана *@
-    <div class="col-lg-6">
-        @* Форма надсилається методом POST; novalidate вимикає стандартні підказки браузера *@
-        <form method="post" novalidate>
-            @* Підключаємо спільне часткове представлення з усіма полями форми *@
-            <partial name="_Form" model="Model" />
+    @* Колонка шириною 6 із 12 на екранах від md і ширше *@
+    <div class="col-md-6">
+        @* Картка Bootstrap з легкою тінню для оформлення форми *@
+        <div class="card shadow-sm">
+            @* Шапка картки із заголовком форми *@
+            <div class="card-header bg-success text-white">
+                @* Заголовок усередині шапки картки *@
+                <h1 class="h5 mb-0">@ViewData["Title"]</h1>
+                @* Закриваємо шапку картки *@
+            </div>
+            @* Основне тіло картки *@
+            <div class="card-body">
+                @* Форма надсилання даних методом POST з вимкненими стандартними підказками браузера *@
+                <form method="post" novalidate>
+                    @* Блок виведення загальних помилок валідації рівня всієї форми *@
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-            @* Кнопка відправки форми *@
-            <button type="submit" class="btn btn-primary">Зберегти</button>
-            @* Посилання для скасування та повернення до списку *@
-            <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
-        </form>
+                    @* Група поля ПІБ клієнта *@
+                    <div class="mb-3">
+                        @* Підпис поля із атрибута [Display] *@
+                        <label asp-for="Appointment.ClientName" class="form-label"></label>
+                        @* Текстове поле введення ПІБ клієнта *@
+                        <input asp-for="Appointment.ClientName" class="form-control" placeholder="Наприклад: Іваненко Марія" />
+                        @* Місце виведення помилки валідації для поля ClientName *@
+                        <span asp-validation-for="Appointment.ClientName" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля номера телефону *@
+                    <div class="mb-3">
+                        @* Підпис поля телефону *@
+                        <label asp-for="Appointment.Phone" class="form-label"></label>
+                        @* Поле введення телефону *@
+                        <input asp-for="Appointment.Phone" class="form-control" placeholder="+380501234567" />
+                        @* Місце виведення помилки валідації телефону *@
+                        <span asp-validation-for="Appointment.Phone" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля назви послуги *@
+                    <div class="mb-3">
+                        @* Підпис поля послуги *@
+                        <label asp-for="Appointment.ServiceName" class="form-label"></label>
+                        @* Поле введення або вибору послуги *@
+                        <input asp-for="Appointment.ServiceName" class="form-control" placeholder="Наприклад: Жіноча стрижка" />
+                        @* Місце виведення помилки валідації послуги *@
+                        <span asp-validation-for="Appointment.ServiceName" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля вибору майстра зі списку *@
+                    <div class="mb-3">
+                        @* Підпис випадаючого списку майстрів *@
+                        <label asp-for="Appointment.MasterId" class="form-label"></label>
+                        @* Випадаючий список майстрів, заповнений із ViewBag.MasterId *@
+                        <select asp-for="Appointment.MasterId" class="form-select" asp-items="ViewBag.MasterId">
+                            @* Перший порожній пункт підказки *@
+                            <option value="">-- Оберіть майстра --</option>
+                            @* Закриваємо випадаючий список *@
+                        </select>
+                        @* Місце виведення помилки вибору майстра *@
+                        <span asp-validation-for="Appointment.MasterId" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля дати та часу візиту *@
+                    <div class="mb-3">
+                        @* Підпис поля дати й часу *@
+                        <label asp-for="Appointment.VisitTime" class="form-label"></label>
+                        @* Поле вибору дати та часу у форматі HTML5 datetime-local без секунд *@
+                        <input asp-for="Appointment.VisitTime" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                        @* Місце виведення помилки дати й часу візиту *@
+                        <span asp-validation-for="Appointment.VisitTime" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля вартості послуги *@
+                    <div class="mb-3">
+                        @* Підпис поля вартості *@
+                        <label asp-for="Appointment.Price" class="form-label"></label>
+                        @* Числове поле вартості послуги *@
+                        <input asp-for="Appointment.Price" type="number" step="0.01" class="form-control" />
+                        @* Місце виведення помилки вартості *@
+                        <span asp-validation-for="Appointment.Price" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля необов'язкової примітки *@
+                    <div class="mb-3">
+                        @* Підпис поля примітки *@
+                        <label asp-for="Appointment.Notes" class="form-label"></label>
+                        @* Текстове поле примітки *@
+                        <input asp-for="Appointment.Notes" class="form-control" placeholder="Додаткові побажання (необов'язково)" />
+                        @* Місце виведення помилки примітки *@
+                        <span asp-validation-for="Appointment.Notes" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Прапорець статусу підтвердження запису *@
+                    <div class="form-check mb-4">
+                        @* Чекбокс булевої властивості IsConfirmed *@
+                        <input class="form-check-input" asp-for="Appointment.IsConfirmed" />
+                        @* Підпис чекбокса *@
+                        <label class="form-check-label" asp-for="Appointment.IsConfirmed"></label>
+                        @* Закриваємо блок чекбокса *@
+                    </div>
+
+                    @* Контейнер кнопок відправлення форми та повернення до списку *@
+                    <div class="d-flex gap-2">
+                        @* Кнопка збереження нового запису *@
+                        <button type="submit" class="btn btn-success">Створити</button>
+                        @* Кнопка скасування та повернення до списку записів *@
+                        <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+                        @* Закриваємо контейнер кнопок *@
+                    </div>
+                    @* Закриваємо форму *@
+                </form>
+                @* Закриваємо тіло картки *@
+            </div>
+            @* Закриваємо картку *@
+        </div>
+        @* Закриваємо колонку *@
     </div>
+    @* Закриваємо рядок сітки *@
 </div>
 
-@* Секція скриптів, яка підключає клієнтську валідацію у браузері *@
+@* Секція підключення клієнтських скриптів валідації jQuery Validation *@
 @section Scripts {
-    @* Вставляємо скрипти перевірки *@
-    <partial name="_ValidationScriptsPartial" />
+    @* Підключаємо часткове представлення зі скриптами валідації *@
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    @* Закриваємо секцію Scripts *@
 }

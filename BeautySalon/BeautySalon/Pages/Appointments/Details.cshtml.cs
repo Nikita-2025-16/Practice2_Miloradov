@@ -1,46 +1,60 @@
-// Підключаємо моделі та тимчасове сховище проєкту
-using BeautySalon.Models;
-// Підключаємо типи результатів дій Razor Pages (IActionResult, NotFound, Page, RedirectToPage)
+// Підключаємо простір імен для результатів дій ASP.NET Core MVC
 using Microsoft.AspNetCore.Mvc;
-// Підключаємо базовий клас сторінки PageModel
+// Підключаємо базовий клас PageModel
 using Microsoft.AspNetCore.Mvc.RazorPages;
+// Підключаємо Entity Framework Core для методів Include та FirstOrDefaultAsync
+using Microsoft.EntityFrameworkCore;
+// Підключаємо контекст бази даних AppDbContext
+using BeautySalon.Data;
+// Підключаємо моделі сутностей проєкту
+using BeautySalon.Models;
 
-// Оголошуємо простір імен для сторінок розділу записів
+// Оголошуємо простір імен для сторінок розділу Appointments
 namespace BeautySalon.Pages.Appointments;
 
-// Клас моделі сторінки перегляду деталей одного запису
+// Клас моделі сторінки детального перегляду одного запису
 public class DetailsModel : PageModel
 {
-    // Властивість для передачі знайденого запису у розмітку Details.cshtml
-    public Appointment Appointment { get; private set; } = default!;
+    // Приватне поле для зберігання посилання на контекст бази даних
+    private readonly AppDbContext _context;
 
-    // Обробник GET-запиту: знаходить запис за переданим із маршруту ідентифікатором id
-    public IActionResult OnGet(int id)
+    // Конструктор класу, який отримує AppDbContext через впровадження залежностей (DI)
+    public DetailsModel(AppDbContext context)
     {
-        // Шукаємо запис у сховищі за допомогою методу GetById
-        var item = AppointmentStore.GetById(id);
-        // Якщо запис із таким id не знайдено — повертаємо сторінку помилки 404
-        if (item == null) return NotFound();
-
-        // Зберігаємо знайдений об'єкт у властивість моделі сторінки
-        Appointment = item;
-        // Відображаємо сторінку деталей запису
-        return Page();
+        // Зберігаємо екземпляр контексту у приватне поле
+        _context = context;
     }
 
-    // Іменований обробник POST-запиту для підтвердження запису (викликається кнопкою з asp-page-handler="Confirm")
-    public IActionResult OnPostConfirm(int id)
-    {
-        // Шукаємо запис у сховищі за ідентифікатором id
-        var item = AppointmentStore.GetById(id);
-        // Якщо запис не знайдено — повертаємо сторінку помилки 404
-        if (item == null) return NotFound();
+    // Властивість моделі обраного запису для відображення у розмітці
+    public Appointment Appointment { get; set; } = default!;
 
-        // Змінюємо статус запису на підтверджений через метод Confirm
-        AppointmentStore.Confirm(id);
-        // Записуємо одноразове повідомлення про успішне підтвердження у TempData
-        TempData["Message"] = $"Запис №{item.Id} для клієнта {item.ClientName} підтверджено.";
-        // Перенаправляємо на цю саму сторінку деталей за шаблоном Post-Redirect-Get
-        return RedirectToPage(new { id });
+    // Асинхронний обробник GET-запиту за ідентифікатором запису
+    public async Task<IActionResult> OnGetAsync(int? id)
+    {
+        // Якщо ідентифікатор не передано — повертаємо 404 Not Found
+        if (id == null)
+        {
+            // Повертаємо стандартну відповідь 404
+            return NotFound();
+        }
+
+        // Асинхронно завантажуємо запис разом із пов'язаними даними майстра (Include)
+        var appointment = await _context.Appointments
+            // Підвантажуємо об'єкт майстра з таблиці Masters
+            .Include(a => a.Master)
+            // Шукаємо запис із відповідним первинним ключем id
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        // Якщо запис із вказаним id у базі даних відсутній — повертаємо 404 Not Found
+        if (appointment == null)
+        {
+            // Повертаємо стандартну відповідь 404
+            return NotFound();
+        }
+
+        // Присвоюємо знайдений запис властивості сторінки
+        Appointment = appointment;
+        // Відображаємо сторінку деталей запису
+        return Page();
     }
 }

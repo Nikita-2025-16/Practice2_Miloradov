@@ -1,40 +1,92 @@
-﻿@page
-@* Пов'язуємо розмітку з класом моделі IndexModel розділу майстрів *@
+@* Вказуємо, що файл є самостійною сторінкою Razor Pages *@
+@page
+@* Прив'язуємо сторінку до класу моделі IndexModel із простору імен Masters *@
 @model BeautySalon.Pages.Masters.IndexModel
+
+@* Відкриваємо блок C#-коду для налаштування параметрів сторінки *@
 @{
-    // Задаємо заголовок сторінки для вкладки браузера
+    // Встановлюємо заголовок вкладки браузера та сторінки
     ViewData["Title"] = "Майстри салону";
 }
 
-@* Заголовок сторінки зеленого кольору (text-success) із нижнім відступом (mb-3) *@
-<h1 class="h3 mb-3 text-success">@ViewData["Title"]</h1>
+@* Контейнер верхньої панелі із заголовком ліворуч та кнопкою додавання праворуч *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    @* Виводимо заголовок сторінки з кількістю майстрів у базі даних *@
+    <h1 class="h3 mb-0">@ViewData["Title"] (@Model.Masters.Count)</h1>
+    @* Кнопка переходу на сторінку додавання нового майстра *@
+    <a asp-page="Create" class="btn btn-success">Додати майстра</a>
+    @* Закриваємо верхній контейнер *@
+</div>
 
-@* Таблиця Bootstrap із підсвічуванням рядків при наведенні (table-hover) та тінню (shadow-sm) *@
-<table class="table table-hover align-middle shadow-sm">
-    @* Темна шапка таблиці *@
-    <thead class="table-dark">
-        <tr>
-            <th>ПІБ майстра</th>
-            <th>Спеціалізація</th>
-            <th>Телефон</th>
-            @* Вирівнювання заголовка колонки по правому краю *@
-            <th class="text-end">Кількість записів</th>
-        </tr>
-    </thead>
-    <tbody>
-        @* Перебираємо всіх майстрів, завантажених із бази даних *@
-        @foreach (var m in Model.Rows)
-        {
-            <tr>
-                @* Виводимо ПІБ майстра жирним шрифтом *@
-                <td class="fw-bold">@m.FullName</td>
-                @* Виводимо спеціалізацію *@
-                <td>@m.Specialization</td>
-                @* Виводимо контактний телефон *@
-                <td>@m.Phone</td>
-                @* Виводимо кількість записів до цього майстра синім жирним шрифтом *@
-                <td class="text-end text-primary fw-bold">@m.AppointmentCount</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@* Перевіряємо, чи є в базі даних хоча б один майстер *@
+@if (Model.Masters.Count == 0)
+{
+    @* Виводимо інформаційне повідомлення, якщо таблиця майстрів порожня *@
+    <div class="alert alert-info">Список майстрів поки що порожній.</div>
+    @* Інакше виводимо адаптивну таблицю зі списком майстрів *@
+}
+else
+{
+    @* Адаптивна обгортка таблиці для коректного відображення на вузьких екранах *@
+    <div class="table-responsive">
+        @* Таблиця Bootstrap зі смугастими рядками та підсвічуванням при наведенні *@
+        <table class="table table-striped table-hover align-middle shadow-sm">
+            @* Темна шапка таблиці *@
+            <thead class="table-dark">
+                @* Рядок заголовків стовпців *@
+                <tr>
+                    @* Заголовок стовпця ПІБ майстра з атрибута [Display] *@
+                    <th>@Html.DisplayNameFor(model => model.Masters[0].FullName)</th>
+                    @* Заголовок стовпця спеціалізації *@
+                    <th>@Html.DisplayNameFor(model => model.Masters[0].Specialization)</th>
+                    @* Заголовок стовпця контактного телефону *@
+                    <th>@Html.DisplayNameFor(model => model.Masters[0].Phone)</th>
+                    @* Заголовок стовпця кількості закріплених записів із вирівнюванням по центру *@
+                    <th class="text-center">Кількість записів</th>
+                    @* Заголовок стовпця кнопок дій із вирівнюванням праворуч *@
+                    <th class="text-end">Дії</th>
+                    @* Закриваємо рядок шапки *@
+                </tr>
+                @* Закриваємо шапку таблиці *@
+            </thead>
+            @* Тіло таблиці з даними *@
+            <tbody>
+                @* Перебираємо кожного майстра у колекції Masters *@
+                @foreach (var item in Model.Masters)
+                {
+                    @* Початок рядка конкретного майстра *@
+                    <tr>
+                        @* Виводимо ПІБ майстра жирним шрифтом *@
+                        <td class="fw-semibold">@Html.DisplayFor(modelItem => item.FullName)</td>
+                        @* Виводимо спеціалізацію майстра *@
+                        <td>@Html.DisplayFor(modelItem => item.Specialization)</td>
+                        @* Виводимо номер телефону майстра *@
+                        <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                        @* Виводимо кількість записів клієнтів у вигляді бейджа Bootstrap *@
+                        <td class="text-center">
+                            @* Синій бейдж із кількістю записів *@
+                            <span class="badge bg-primary rounded-pill">@item.Appointments.Count</span>
+                            @* Закриваємо комірку кількості *@
+                        </td>
+                        @* Комірка з кнопками перегляду, редагування та видалення *@
+                        <td class="text-end text-nowrap">
+                            @* Кнопка переходу на сторінку деталей майстра *@
+                            <a asp-page="./Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Деталі</a>
+                            @* Кнопка переходу на сторінку редагування майстра *@
+                            <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            @* Кнопка переходу на сторінку підтвердження видалення майстра *@
+                            <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            @* Закриваємо комірку дій *@
+                        </td>
+                        @* Закриваємо рядок майстра *@
+                    </tr>
+                    @* Закриваємо цикл foreach *@
+                }
+                @* Закриваємо тіло таблиці *@
+            </tbody>
+            @* Закриваємо тег таблиці *@
+        </table>
+        @* Закриваємо адаптивну обгортку *@
+    </div>
+    @* Закриваємо гілку else *@
+}

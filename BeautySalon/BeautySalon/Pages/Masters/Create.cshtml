@@ -1,0 +1,90 @@
+@* Вказуємо, що файл є сторінкою Razor Pages *@
+@page
+@* Прив'язуємо сторінку до класу моделі CreateModel із простору імен Masters *@
+@model BeautySalon.Pages.Masters.CreateModel
+
+@* Відкриваємо блок C#-коду для встановлення заголовка сторінки *@
+@{
+    // Задаємо заголовок сторінки додавання майстра
+    ViewData["Title"] = "Новий майстер";
+}
+
+@* Сітка Bootstrap для обмеження ширини форми шістьма колонками на середніх екранах *@
+<div class="row">
+    @* Колонка шириною 6 із 12 на екранах від md і ширше *@
+    <div class="col-md-6">
+        @* Картка Bootstrap з легкою тінню для оформлення форми *@
+        <div class="card shadow-sm">
+            @* Шапка картки зеленого кольору із заголовком *@
+            <div class="card-header bg-success text-white">
+                @* Заголовок усередині шапки картки *@
+                <h1 class="h5 mb-0">@ViewData["Title"]</h1>
+                @* Закриваємо шапку картки *@
+            </div>
+            @* Основне тіло картки *@
+            <div class="card-body">
+                @* Форма надсилання даних методом POST з вимкненими вбудованими підказками браузера *@
+                <form method="post" novalidate>
+                    @* Блок виведення загальних помилок рівня всієї форми *@
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @* Група поля ПІБ майстра *@
+                    <div class="mb-3">
+                        @* Підпис поля із атрибута [Display] *@
+                        <label asp-for="Master.FullName" class="form-label"></label>
+                        @* Текстове поле введення ПІБ майстра *@
+                        <input asp-for="Master.FullName" class="form-control" placeholder="Наприклад: Ковальчук Анна" />
+                        @* Місце виведення помилки валідації поля FullName *@
+                        <span asp-validation-for="Master.FullName" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля спеціалізації майстра *@
+                    <div class="mb-3">
+                        @* Підпис поля спеціалізації *@
+                        <label asp-for="Master.Specialization" class="form-label"></label>
+                        @* Текстове поле введення спеціалізації *@
+                        <input asp-for="Master.Specialization" class="form-control" placeholder="Наприклад: Візажист-бровіст" />
+                        @* Місце виведення помилки валідації спеціалізації *@
+                        <span asp-validation-for="Master.Specialization" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Група поля номера телефону майстра *@
+                    <div class="mb-4">
+                        @* Підпис поля телефону *@
+                        <label asp-for="Master.Phone" class="form-label"></label>
+                        @* Поле введення номера телефону *@
+                        <input asp-for="Master.Phone" class="form-control" placeholder="+380501234567" />
+                        @* Місце виведення помилки валідації телефону *@
+                        <span asp-validation-for="Master.Phone" class="text-danger"></span>
+                        @* Закриваємо групу поля *@
+                    </div>
+
+                    @* Контейнер кнопок створення та скасування *@
+                    <div class="d-flex gap-2">
+                        @* Кнопка збереження нового майстра *@
+                        <button type="submit" class="btn btn-success">Створити</button>
+                        @* Кнопка повернення до списку майстрів *@
+                        <a asp-page="Index" class="btn btn-outline-secondary">Скасувати</a>
+                        @* Закриваємо контейнер кнопок *@
+                    </div>
+                    @* Закриваємо форму *@
+                </form>
+                @* Закриваємо тіло картки *@
+            </div>
+            @* Закриваємо картку *@
+        </div>
+        @* Закриваємо колонку *@
+    </div>
+    @* Закриваємо рядок сітки *@
+</div>
+
+@* Секція підключення клієнтських скриптів валідації *@
+@section Scripts {
+    @* Підключаємо часткове представлення зі скриптами jQuery Validation *@
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    @* Закриваємо секцію Scripts *@
+}

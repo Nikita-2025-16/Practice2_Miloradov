@@ -1,35 +1,43 @@
+// Підключаємо простір імен для базових класів ASP.NET Core MVC
+using Microsoft.AspNetCore.Mvc;
+// Підключаємо базовий клас PageModel для сторінок Razor Pages
+using Microsoft.AspNetCore.Mvc.RazorPages;
+// Підключаємо Entity Framework Core для методів Include, OrderBy та ToListAsync
+using Microsoft.EntityFrameworkCore;
 // Підключаємо контекст бази даних AppDbContext
 using BeautySalon.Data;
-// Підключаємо базовий клас PageModel
-using Microsoft.AspNetCore.Mvc.RazorPages;
-// Підключаємо асинхронний метод ToListAsync()
-using Microsoft.EntityFrameworkCore;
+// Підключаємо моделі сутностей проєкту (Master, Appointment)
+using BeautySalon.Models;
 
-// Простір імен для сторінок розділу майстрів
+// Оголошуємо правильний простір імен для сторінок розділу Masters
 namespace BeautySalon.Pages.Masters;
 
-// Модель сторінки списку майстрів із підрахунком кількості записів
+// Клас моделі сторінки списку майстрів салону
 public class IndexModel : PageModel
 {
-    // Поле для збереження екземпляра контексту бази даних
-    private readonly AppDbContext _db;
+    // Приватне поле для зберігання посилання на контекст бази даних
+    private readonly AppDbContext _context;
 
-    // Конструктор із впровадженням залежності AppDbContext
-    public IndexModel(AppDbContext db) => _db = db;
+    // Конструктор класу, який отримує AppDbContext через впровадження залежностей (DI)
+    public IndexModel(AppDbContext context)
+    {
+        // Зберігаємо переданий екземпляр контексту у приватне поле
+        _context = context;
+    }
 
-    // Допоміжний тип record для передачі проєкції даних (ПІБ, спеціалізація, телефон і кількість записів)
-    public record MasterRow(int Id, string FullName, string Specialization, string Phone, int AppointmentCount);
+    // Властивість-список майстрів у множині (вимога Рівня 2) для відображення в таблиці
+    public IList<Master> Masters { get; set; } = default!;
 
-    // Список рядків для відображення в таблиці на сторінці
-    public List<MasterRow> Rows { get; private set; } = new();
-
-    // Асинхронний обробник GET-запиту
+    // Асинхронний обробник GET-запиту при відкритті сторінки /Masters
     public async Task OnGetAsync()
     {
-        // Виконуємо запит до таблиці Masters із сортуванням за ПІБ та підрахунком пов'язаних записів (COUNT)
-        Rows = await _db.Masters
+        // Завантажуємо всіх майстрів із таблиці Masters у список
+        Masters = await _context.Masters
+            // Підвантажуємо колекцію пов'язаних записів клієнтів для підрахунку їх кількості
+            .Include(m => m.Appointments)
+            // Сортуємо майстрів за алфавітом за полем FullName
             .OrderBy(m => m.FullName)
-            .Select(m => new MasterRow(m.Id, m.FullName, m.Specialization, m.Phone, m.Appointments.Count))
+            // Асинхронно виконуємо SQL-запит і повертаємо результат у вигляді списку
             .ToListAsync();
     }
 }

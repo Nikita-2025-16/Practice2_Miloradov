@@ -1,0 +1,79 @@
+@* Вказуємо директиву сторінки з необов'язковим цілочисельним параметром маршруту id *@
+@page "{id:int?}"
+@* Прив'язуємо сторінку до класу моделі DeleteModel *@
+@model BeautySalon.Pages.Appointments.DeleteModel
+
+@* Відкриваємо блок C#-коду для встановлення заголовка сторінки *@
+@{
+    // Задаємо заголовок сторінки видалення
+    ViewData["Title"] = "Видалення запису";
+}
+
+@* Картка Bootstrap із червоною рамкою для акцентування небезпечної дії видалення *@
+<div class="card border-danger shadow-sm col-md-8">
+    @* Червона шапка картки *@
+    <div class="card-header bg-danger text-white">
+        @* Заголовок картки з номером запису *@
+        <h1 class="h4 mb-0">@ViewData["Title"] №@Model.Appointment.Id</h1>
+        @* Закриваємо шапку картки *@
+    </div>
+    @* Тіло картки *@
+    <div class="card-body">
+        @* Попереджувальний блок Bootstrap із застереженням про незворотність видалення *@
+        <div class="alert alert-warning">
+            @* Текст попередження відповідно до вимог Рівня 2 *@
+            Ви дійсно хочете видалити цей запис? <strong>Цю дію неможливо скасувати.</strong>
+            @* Закриваємо блок попередження *@
+        </div>
+
+        @* Список визначень з основними даними запису, який видаляється *@
+        <dl class="row mb-0">
+            @* Підпис поля ПІБ клієнта *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.ClientName)</dt>
+            @* Значення ПІБ клієнта *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Appointment.ClientName)</dd>
+
+            @* Підпис поля телефону *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.Phone)</dt>
+            @* Значення номера телефону *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Appointment.Phone)</dd>
+
+            @* Підпис поля послуги *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.ServiceName)</dt>
+            @* Значення назви послуги *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Appointment.ServiceName)</dd>
+
+            @* Підпис поля майстра *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.Master)</dt>
+            @* Виводимо ПІБ та спеціалізацію майстра *@
+            <dd class="col-sm-8">@(Model.Appointment.Master?.FullName) (@(Model.Appointment.Master?.Specialization))</dd>
+
+            @* Підпис поля дати та часу візиту *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.VisitTime)</dt>
+            @* Виводимо відформатовані дату та час візиту *@
+            <dd class="col-sm-8">@Model.Appointment.VisitTime.ToString("dd.MM.yyyy HH:mm")</dd>
+
+            @* Підпис поля вартості *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Appointment.Price)</dt>
+            @* Виводимо вартість послуги *@
+            <dd class="col-sm-8 fw-bold">@Model.Appointment.Price.ToString("N2") грн</dd>
+            @* Закриваємо список визначень *@
+        </dl>
+        @* Закриваємо тіло картки *@
+    </div>
+    @* Нижня панель картки з формою підтвердження видалення *@
+    <div class="card-footer bg-transparent">
+        @* Форма надсилання POST-запиту на видалення *@
+        <form method="post" class="d-flex gap-2">
+            @* Приховане поле первинного ключа запису *@
+            <input type="hidden" asp-for="Appointment.Id" />
+            @* Кнопка підтвердження видалення червоного кольору *@
+            <button type="submit" class="btn btn-danger">Підтвердити видалення</button>
+            @* Кнопка скасування дії та повернення до списку *@
+            <a asp-page="./Index" class="btn btn-outline-secondary">Скасувати</a>
+            @* Закриваємо форму *@
+        </form>
+        @* Закриваємо нижню панель картки *@
+    </div>
+    @* Закриваємо картку *@
+</div>

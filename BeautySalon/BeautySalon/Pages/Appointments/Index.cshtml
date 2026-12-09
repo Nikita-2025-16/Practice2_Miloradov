@@ -1,184 +1,114 @@
-﻿@page
-@* Пов'язуємо розмітку з класом моделі IndexModel розділу записів *@
+@* Вказуємо, що файл є самостійною сторінкою Razor Pages *@
+@page
+@* Прив'язуємо сторінку до класу моделі IndexModel *@
 @model BeautySalon.Pages.Appointments.IndexModel
+
+@* Відкриваємо блок C#-коду для налаштування параметрів сторінки *@
 @{
-    // Задаємо заголовок сторінки для вкладки браузера
+    @* Встановлюємо заголовок вкладки браузера та сторінки *@
     ViewData["Title"] = "Записи клієнтів";
-    // Зчитуємо параметр ?view=cards із рядка запиту, щоб обрати режим відображення (за замовчуванням "table")
-    string view = Request.Query["view"] == "cards" ? "cards" : "table";
+    @* Закриваємо блок C#-коду *@
 }
 
-@* Секція Header виводиться у верхній частині макета _Layout.cshtml *@
-@section Header {
-    @* bg-light — світло-сірий фон; py-3 — вертикальні відступи; border-bottom — нижня рамка; mb-4 — зовнішній відступ знизу *@
-    <div class="bg-light py-3 border-bottom mb-4">
-        @* container — центрує вміст; d-flex flex-wrap justify-content-between align-items-center gap-2 — розносить заголовок вліво, а кнопки вправо *@
-        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-            @* h3 mb-0 text-primary — синій заголовок із підрахунком кількості завантажених із БД записів *@
-            <h1 class="h3 mb-0 text-primary">@ViewData["Title"] (@Model.Appointments.Count)</h1>
-            @* d-flex align-items-center gap-2 — горизонтальний контейнер для кнопок із проміжком *@
-            <div class="d-flex align-items-center gap-2">
-                @* asp-page="Create" — перехід на сторінку додавання запису; btn btn-primary — синя основна кнопка *@
-                <a asp-page="Create" class="btn btn-primary">+ Додати</a>
-                @* asp-page-handler="Export" — виклик обробника експорту CSV; btn btn-outline-success — зелена контурна кнопка *@
-                <a asp-page-handler="Export" class="btn btn-outline-success">Експорт CSV</a>
-                @* btn-group shadow-sm — об'єднує кнопки перемикання вигляду в єдину панель із тінню *@
-                <div class="btn-group shadow-sm">
-                    @* Кнопка перемикання на таблицю (?view=table); клас active підсвічує активний режим *@
-                    <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "table" ? "active" : "")"
-                       asp-route-view="table" asp-route-search="@Model.Search" title="Таблиця" aria-label="Таблиця">
-                        @* Вбудована SVG-іконка таблиці Bootstrap Icons *@
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-table" viewBox="0 0 16 16">
-                            @* Векторний контур іконки таблиці *@
-                            <path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z" />
-                        </svg>
-                    </a>
-                    @* Кнопка перемикання на картки (?view=cards); зберігає пошуковий запит asp-route-search *@
-                    <a class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center py-2 @(view == "cards" ? "active" : "")"
-                       asp-route-view="cards" asp-route-search="@Model.Search" title="Картки" aria-label="Картки">
-                        @* Вбудована SVG-іконка сітки карток Bootstrap Icons *@
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-grid" viewBox="0 0 16 16">
-                            @* Векторний контур іконки сітки *@
-                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z" />
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+@* Контейнер верхньої панелі із заголовком ліворуч та кнопкою додавання праворуч *@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    @* Виводимо заголовок сторінки з підрахунком кількості записів у базі *@
+    <h1 class="h3 mb-0">@ViewData["Title"] (@Model.Appointments.Count)</h1>
+    @* Кнопка переходу на сторінку створення нового запису *@
+    <a asp-page="Create" class="btn btn-success">Додати запис</a>
+    @* Закриваємо верхній контейнер *@
+</div>
 
-@* method="get" — форма пошуку передає параметри в URL (?Search=...); row g-2 mb-4 — рядок сітки Bootstrap із відступами *@
-<form method="get" class="row g-2 mb-4">
-    @* Приховане поле зберігає поточний режим відображення (table або cards) під час пошуку *@
-    <input type="hidden" name="view" value="@view" />
-    @* col-sm-8 col-md-5 — ширина колонки поля пошуку *@
-    <div class="col-sm-8 col-md-5">
-        @* asp-for="Search" — прив'язка до властивості Search у IndexModel; form-control — стиль поля Bootstrap *@
-        <input asp-for="Search" class="form-control" placeholder="Пошук за клієнтом, послугою, телефоном або майстром..." />
-    </div>
-    @* col-auto — колонка підлаштовується під ширину кнопок *@
-    <div class="col-auto">
-        @* Кнопка відправки GET-запиту пошуку *@
-        <button type="submit" class="btn btn-outline-primary">Знайти</button>
-        @* Перевіряємо, чи введено пошуковий запит, щоб показати кнопку очищення *@
-        @if (!string.IsNullOrWhiteSpace(Model.Search))
-        {
-            @* Посилання на ту саму сторінку без параметра Search скидає фільтр *@
-            <a asp-page="Index" asp-route-view="@view" class="btn btn-outline-secondary">Скинути</a>
-        }
-    </div>
-</form>
-
-@* Перевіряємо, чи повернула база даних хоча б один запис *@
+@* Перевіряємо, чи є в базі даних хоча б один запис *@
 @if (Model.Appointments.Count == 0)
 {
-    @* alert alert-info — блакитне інформаційне сповіщення Bootstrap *@
-    <div class="alert alert-info">Записів немає</div>
-}
-else if (view == "cards")
-{
-    @* row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 — адаптивна сітка карток (1, 2 або 3 в ряд залежно від екрана) *@
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        @* Перебираємо кожен запис зі списку Appointments *@
-        @foreach (var item in Model.Appointments)
-        {
-            @* col — колонка сітки Bootstrap *@
-            <div class="col">
-                @* Підключаємо часткове представлення _AppointmentCard і передаємо йому об'єкт item *@
-                <partial name="_AppointmentCard" model="item" />
-            </div>
-        }
-    </div>
+    @* Виводимо інформаційне повідомлення, якщо таблиця порожня *@
+    <div class="alert alert-info">Записів клієнтів поки що немає.</div>
+    @* Інакше виводимо адаптивну таблицю із записами *@
 }
 else
 {
-    @* table-responsive — додає горизонтальну прокрутку таблиці на вузьких екранах *@
+    @* Адаптивна обгортка таблиці для коректного відображення на мобільних екранах *@
     <div class="table-responsive">
-        @* table-striped — смугасті рядки; table-hover — підсвічування при наведенні; align-middle — вирівнювання по вертикалі *@
+        @* Таблиця Bootstrap зі смугастими рядками та підсвічуванням при наведенні *@
         <table class="table table-striped table-hover align-middle shadow-sm">
-            @* table-dark — темна шапка таблиці *@
+            @* Темна шапка таблиці *@
             <thead class="table-dark">
+                @* Рядок заголовків стовпців *@
                 <tr>
-                    <th>№</th>
-                    <th>Клієнт</th>
-                    <th>Телефон</th>
-                    <th>Послуга</th>
-                    <th>Майстер</th>
-                    <th>Час візиту</th>
+                    @* Заголовок стовпця ПІБ клієнта з атрибута [Display] *@
+                    <th>@Html.DisplayNameFor(model => model.Appointments[0].ClientName)</th>
+                    @* Заголовок стовпця телефону *@
+                    <th>@Html.DisplayNameFor(model => model.Appointments[0].Phone)</th>
+                    @* Заголовок стовпця назви послуги *@
+                    <th>@Html.DisplayNameFor(model => model.Appointments[0].ServiceName)</th>
+                    @* Заголовок стовпця майстра *@
+                    <th>@Html.DisplayNameFor(model => model.Appointments[0].Master)</th>
+                    @* Заголовок стовпця дати та часу візиту *@
+                    <th>@Html.DisplayNameFor(model => model.Appointments[0].VisitTime)</th>
+                    @* Заголовок стовпця вартості з вирівнюванням праворуч *@
+                    <th class="text-end">@Html.DisplayNameFor(model => model.Appointments[0].Price)</th>
+                    @* Заголовок стовпця статусу підтвердження *@
                     <th>Статус</th>
-                    @* text-end — вирівнювання тексту по правому краю *@
-                    <th class="text-end">Вартість</th>
+                    @* Заголовок стовпця кнопок дій *@
                     <th class="text-end">Дії</th>
+                    @* Закриваємо рядок шапки *@
                 </tr>
+                @* Закриваємо шапку таблиці *@
             </thead>
+            @* Тіло таблиці з даними *@
             <tbody>
-                @* Перебираємо всі записи, завантажені з таблиці Appointments бази даних *@
+                @* Перебираємо кожен запис у колекції Appointments *@
                 @foreach (var item in Model.Appointments)
                 {
-                    @* table-primary fw-semibold — виділяє рядок синім фоном, якщо візит заплановано на сьогодні *@
-                    <tr class="@(item.VisitTime.Date == DateTime.Now.Date ? "table-primary fw-semibold" : "")">
-                        @* Виводимо первинний ключ Id із бази даних *@
-                        <td>@item.Id</td>
-                        <td>
-                            @* Виводимо ПІБ клієнта *@
-                            @item.ClientName
-                            @* Якщо дата візиту сьогоднішня — додаємо синій бейдж *@
-                            @if (item.VisitTime.Date == DateTime.Now.Date)
-                            {
-                                @* badge bg-primary ms-1 — синя позначка "Сьогодні" *@
-                                <span class="badge bg-primary ms-1">Сьогодні</span>
-                            }
-                        </td>
-                        @* Виводимо телефон клієнта *@
-                        <td>@item.Phone</td>
-                        @* Виводимо назву послуги *@
-                        <td>@item.ServiceName</td>
-                        @* Виводимо ПІБ майстра зі зв'язаної таблиці Masters (завантаженої через .Include(a => a.Master)) *@
-                        <td>@(item.Master?.FullName ?? "Не вказано")</td>
-                        @* Виводимо дату та час візиту у форматі день.місяць.рік години:хвилини *@
+                    @* Початок рядка конкретного запису *@
+                    <tr>
+                        @* Виводимо ПІБ клієнта *@
+                        <td>@Html.DisplayFor(modelItem => item.ClientName)</td>
+                        @* Виводимо номер телефону клієнта *@
+                        <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                        @* Виводимо назву обраної послуги *@
+                        <td>@Html.DisplayFor(modelItem => item.ServiceName)</td>
+                        @* Виводимо ПІБ майстра та його спеціалізацію (вимога варіанта 18) *@
+                        <td>@(item.Master?.FullName) (@(item.Master?.Specialization))</td>
+                        @* Виводимо дату та час візиту у форматі дд.мм.рррр гг:хх *@
                         <td>@item.VisitTime.ToString("dd.MM.yyyy HH:mm")</td>
+                        @* Виводимо вартість послуги з двома знаками після коми *@
+                        <td class="text-end fw-bold text-success">@item.Price.ToString("N2") грн</td>
+                        @* Комірка статусу запису *@
                         <td>
-                            @* Перевіряємо булеве поле IsConfirmed і виводимо відповідний бейдж *@
+                            @* Перевіряємо булеву властивість IsConfirmed *@
                             @if (item.IsConfirmed)
                             {
-                                @* badge bg-success — зелений індикатор підтвердження *@
+                                @* Зелений бейдж для підтвердженого запису *@
                                 <span class="badge bg-success">Підтверджено</span>
                             }
                             else
                             {
-                                @* badge bg-warning text-dark — жовтий індикатор очікування *@
+                                @* Жовтий бейдж для непідтвердженого запису *@
                                 <span class="badge bg-warning text-dark">Очікує</span>
                             }
+                            @* Закриваємо комірку статусу *@
                         </td>
-                        @* text-end — вирівнювання суми праворуч; ToString("N2") — формат із двома знаками після коми *@
-                        <td class="text-end">@item.Price.ToString("N2")</td>
-                        @* text-end text-nowrap — вирівнювання кнопок праворуч без перенесення на новий рядок *@
+                        @* Комірка з кнопками перегляду, редагування та видалення *@
                         <td class="text-end text-nowrap">
-                            @* asp-page="Details" asp-route-id="@item.Id" — посилання на перегляд деталей запису *@
-                            <a asp-page="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Деталі</a>
-                            @* asp-page="Edit" asp-route-id="@item.Id" — посилання на сторінку редагування запису *@
-                            <a asp-page="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Редагувати</a>
-                            @* Форма POST для видалення запису через обробник OnPostDelete з підтвердженням у браузері *@
-                            <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id" class="d-inline"
-                                  onsubmit="return confirm('Видалити запис клієнта @item.ClientName?');">
-                                @* btn btn-sm btn-outline-danger — маленька червона контурна кнопка *@
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
-                            </form>
+                            @* Кнопка переходу на сторінку деталей запису *@
+                            <a asp-page="./Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Деталі</a>
+                            @* Кнопка переходу на сторінку редагування запису *@
+                            <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Редагувати</a>
+                            @* Кнопка переходу на сторінку підтвердження видалення *@
+                            <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
+                            @* Закриваємо комірку дій *@
                         </td>
+                        @* Закриваємо рядок запису *@
                     </tr>
+                    @* Закриваємо цикл foreach *@
                 }
+                @* Закриваємо тіло таблиці *@
             </tbody>
-            @* tfoot table-light fw-bold — підсумковий рядок таблиці зі світлим фоном і жирним текстом *@
-            <tfoot class="table-light fw-bold">
-                <tr>
-                    @* colspan="7" — об'єднує 7 комірок в одну *@
-                    <td colspan="7" class="text-end">Загальна сума (LINQ):</td>
-                    @* Підрахунок загальної вартості всіх відображених записів за допомогою методу Sum() *@
-                    <td class="text-end text-success">@Model.Appointments.Sum(x => x.Price).ToString("N2") грн</td>
-                    <td></td>
-                </tr>
-            </tfoot>
+            @* Закриваємо тег таблиці *@
         </table>
+        @* Закриваємо адаптивну обгортку *@
     </div>
+    @* Закриваємо гілку else *@
 }

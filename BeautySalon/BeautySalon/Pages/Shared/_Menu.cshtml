@@ -1,48 +1,60 @@
-﻿@{
-    // ViewContext.RouteData.Values["page"] — дістає шлях поточної відкритої сторінки (наприклад, "/Index" або "/Masters/Index"), щоб визначити активний пункт меню
+﻿@* Отримуємо шлях поточної сторінки Razor для підсвічування активного пункту меню *@
+@{
+    // Зберігаємо назву поточної сторінки з даних маршруту у змінну page
     var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
 }
-@* <nav> — панель навігації; navbar-expand-sm — розгортає меню в рядок на екранах від 576px; navbar-light bg-white — світла тема та білий фон; border-bottom box-shadow — нижня межа і легка тінь; mb-4 — зовнішній відступ знизу *@
+
+@* Адаптивна навігаційна панель Bootstrap 5 *@
 <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-4">
-    @* container — центрує вміст меню по ширині сторінки та додає бічні відступи *@
+    @* Центрований контейнер вмісту навігаційної панелі *@
     <div class="container">
-        @* navbar-brand — оформлення логотипу/назви сайту; fw-bold — жирний шрифт; asp-page="/Index" — тег-хелпер посилання на головну сторінку *@
+        @* Назва-логотип салону з посиланням на головну сторінку *@
         <a class="navbar-brand fw-bold" asp-page="/Index">Салон «Елеганс»</a>
-        @* navbar-toggler — кнопка-«бургер» для вузьких екранів; data-bs-toggle="collapse" та data-bs-target="#mainMenu" — вказують Bootstrap розгортати блок із id="mainMenu" *@
+        @* Кнопка-бургер для розгортання меню на мобільних екранах *@
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu" aria-controls="mainMenu" aria-expanded="false" aria-label="Меню">
-            @* navbar-toggler-icon — стандартна іконка з трьох смужок для мобільного меню *@
+            @* Іконка трьох горизонтальних смужок *@
             <span class="navbar-toggler-icon"></span>
+            @* Закриваємо кнопку мобільного меню *@
         </button>
-        @* collapse navbar-collapse — блок, який ховається на мобільних екранах і відкривається кнопкою вище; id="mainMenu" — прив'язка до data-bs-target *@
+        @* Блок пунктів меню, що згортається на вузьких екранах *@
         <div class="collapse navbar-collapse" id="mainMenu">
-            @* navbar-nav — список пунктів навігації Bootstrap; me-auto (margin-end: auto) — притискає пункти меню до лівого краю *@
+            @* Список навігаційних посилань *@
             <ul class="navbar-nav me-auto">
-                @* nav-item — окремий елемент списку меню *@
+                @* Пункт меню «Головна» *@
                 <li class="nav-item">
-                    @* nav-link — стиль посилання меню; тернарний оператор @(page == "/Index" ? ... : "") перевіряє, чи відкрита головна сторінка: якщо так, додає класи Bootstrap active (позначає активний пункт), text-primary (синій колір тексту) та fw-semibold (напівжирний шрифт) *@
+                    @* Посилання на головну сторінку з підсвічуванням активного стану *@
                     <a class="nav-link @(page == "/Index" ? "active text-primary fw-semibold" : "")" asp-page="/Index">Головна</a>
+                    @* Закриваємо пункт меню *@
                 </li>
-                @* nav-item — елемент списку для розділу записів *@
+                @* Пункт меню «Записи» *@
                 <li class="nav-item">
-                    @* page.StartsWith("/Appointments") — перевіряє, чи починається шлях з "/Appointments" (щоб пункт підсвічувався і на сторінках Create, Edit, Details); asp-page="/Appointments/Index" — перехід до списку записів; active text-primary fw-semibold — класи для активного пункту *@
+                    @* Посилання на CRUD-список записів клієнтів *@
                     <a class="nav-link @(page.StartsWith("/Appointments") ? "active text-primary fw-semibold" : "")" asp-page="/Appointments/Index">Записи</a>
+                    @* Закриваємо пункт меню *@
                 </li>
-                @* nav-item — елемент списку для розділу майстрів *@
+                @* Пункт меню «Майстри» *@
                 <li class="nav-item">
-                    @* page.StartsWith("/Masters") — підсвічує пункт для всіх сторінок у папці Masters; asp-page="/Masters/Index" — перехід на нову сторінку списку майстрів із бази даних; active text-primary fw-semibold — робить вкладку активною, синьою та напівжирною *@
+                    @* Посилання на CRUD-список майстрів салону *@
                     <a class="nav-link @(page.StartsWith("/Masters") ? "active text-primary fw-semibold" : "")" asp-page="/Masters/Index">Майстри</a>
+                    @* Закриваємо пункт меню *@
                 </li>
-                @* nav-item — елемент списку для сторінки "Про нас" *@
+                @* Пункт меню «Про нас» *@
                 <li class="nav-item">
-                    @* Якщо поточна сторінка "/About", додаються класи Bootstrap: active (активний стан вкладки), text-primary (синій колір тексту), fw-semibold (напівжирний шрифт) *@
+                    @* Посилання на інформаційну сторінку про салон *@
                     <a class="nav-link @(page == "/About" ? "active text-primary fw-semibold" : "")" asp-page="/About">Про нас</a>
+                    @* Закриваємо пункт меню *@
                 </li>
-                @* nav-item — елемент списку для сторінки "Контакти" *@
+                @* Пункт меню «Контакти» *@
                 <li class="nav-item">
-                    @* Якщо поточна сторінка "/Contacts", додаються класи Bootstrap: active (активний стан), text-primary (синій колір тексту), fw-semibold (напівжирний шрифт) *@
+                    @* Посилання на сторінку контактної інформації *@
                     <a class="nav-link @(page == "/Contacts" ? "active text-primary fw-semibold" : "")" asp-page="/Contacts">Контакти</a>
+                    @* Закриваємо пункт меню *@
                 </li>
+                @* Закриваємо список пунктів меню *@
             </ul>
+            @* Закриваємо блок меню *@
         </div>
+        @* Закриваємо контейнер *@
     </div>
+    @* Закриваємо панель навігації *@
 </nav>

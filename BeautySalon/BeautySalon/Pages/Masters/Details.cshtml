@@ -1,0 +1,77 @@
+@* Вказуємо директиву сторінки з необов'язковим цілочисельним параметром маршруту id *@
+@page "{id:int?}"
+@* Прив'язуємо сторінку до класу моделі DetailsModel із простору імен Masters *@
+@model BeautySalon.Pages.Masters.DetailsModel
+
+@* Відкриваємо блок C#-коду для встановлення заголовка сторінки *@
+@{
+    // Задаємо заголовок сторінки деталей майстра
+    ViewData["Title"] = "Деталі майстра";
+}
+
+@* Картка Bootstrap для відображення повної інформації про спеціаліста *@
+<div class="card shadow-sm col-md-8">
+    @* Шапка картки із назвою сторінки та кількістю записів *@
+    <div class="card-header d-flex justify-content-between align-items-center">
+        @* Заголовок картки з номером майстра *@
+        <h1 class="h4 mb-0">@ViewData["Title"] №@Model.Master.Id</h1>
+        @* Бейдж із загальною кількістю закріплених записів клієнтів *@
+        <span class="badge bg-primary rounded-pill">Записів: @Model.Master.Appointments.Count</span>
+        @* Закриваємо шапку картки *@
+    </div>
+    @* Основне тіло картки *@
+    <div class="card-body">
+        @* Список визначень Bootstrap для виведення характеристик майстра *@
+        <dl class="row mb-3">
+            @* Підпис поля ПІБ майстра *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.FullName)</dt>
+            @* Значення ПІБ майстра *@
+            <dd class="col-sm-8 fw-semibold">@Html.DisplayFor(model => model.Master.FullName)</dd>
+
+            @* Підпис поля спеціалізації *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.Specialization)</dt>
+            @* Значення спеціалізації *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Master.Specialization)</dd>
+
+            @* Підпис поля контактного телефону *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.Phone)</dt>
+            @* Значення номера телефону *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Master.Phone)</dd>
+            @* Закриваємо список визначень *@
+        </dl>
+
+        @* Перевіряємо, чи є в цього майстра закріплені записи клієнтів *@
+        @if (Model.Master.Appointments.Count > 0)
+        {
+            @* Підзаголовок списку записів майстра *@
+            <h2 class="h6 text-muted mb-2">Закріплені записи клієнтів:</h2>
+            @* Компактний список записів Bootstrap *@
+            <ul class="list-group list-group-flush border rounded">
+                @* Перебираємо записи майстра, відсортовані за часом візиту *@
+                @foreach (var app in Model.Master.Appointments.OrderBy(a => a.VisitTime))
+                {
+                    @* Елемент списку з датою, клієнтом та назвою послуги *@
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @* Ліва частина: ПІБ клієнта та послуга *@
+                        <span>@app.ClientName — @app.ServiceName</span>
+                        @* Права частина: відформатовані дата і час візиту *@
+                        <span class="text-muted small">@app.VisitTime.ToString("dd.MM.yyyy HH:mm")</span>
+                        @* Закриваємо елемент списку *@
+                    </li>
+                    @* Закриваємо цикл foreach *@
+                }
+                @* Закриваємо список записів *@
+            </ul>
+        }
+        @* Закриваємо тіло картки *@
+    </div>
+    @* Нижня панель картки з кнопками навігації *@
+    <div class="card-footer bg-transparent d-flex gap-2">
+        @* Кнопка переходу до редагування даних майстра *@
+        <a asp-page="./Edit" asp-route-id="@Model.Master.Id" class="btn btn-primary">Редагувати</a>
+        @* Кнопка повернення до списку майстрів *@
+        <a asp-page="./Index" class="btn btn-outline-secondary">До списку</a>
+        @* Закриваємо нижню панель картки *@
+    </div>
+    @* Закриваємо картку *@
+</div>

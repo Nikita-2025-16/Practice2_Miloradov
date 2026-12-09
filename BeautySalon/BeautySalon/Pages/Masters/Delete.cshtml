@@ -1,0 +1,72 @@
+@* Вказуємо директиву сторінки з необов'язковим цілочисельним параметром маршруту id *@
+@page "{id:int?}"
+@* Прив'язуємо сторінку до класу моделі DeleteModel із простору імен Masters *@
+@model BeautySalon.Pages.Masters.DeleteModel
+
+@* Відкриваємо блок C#-коду для встановлення заголовка сторінки *@
+@{
+    // Задаємо заголовок сторінки видалення майстра
+    ViewData["Title"] = "Видалення майстра";
+}
+
+@* Картка Bootstrap із червоною рамкою для акцентування операції видалення *@
+<div class="card border-danger shadow-sm col-md-8">
+    @* Червона шапка картки *@
+    <div class="card-header bg-danger text-white">
+        @* Заголовок картки з номером майстра *@
+        <h1 class="h4 mb-0">@ViewData["Title"] №@Model.Master.Id</h1>
+        @* Закриваємо шапку картки *@
+    </div>
+    @* Тіло картки *@
+    <div class="card-body">
+        @* Блок виведення помилки заборони видалення (якщо в майстра є записи клієнтів) *@
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        @* Попереджувальний блок із застереженням про незворотність видалення *@
+        <div class="alert alert-warning">
+            @* Текст попередження відповідно до вимог Рівня 2 *@
+            Ви дійсно хочете видалити цього майстра? <strong>Цю дію неможливо скасувати.</strong>
+            @* Закриваємо блок попередження *@
+        </div>
+
+        @* Список визначень з інформацією про майстра *@
+        <dl class="row mb-0">
+            @* Підпис поля ПІБ майстра *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.FullName)</dt>
+            @* Значення ПІБ майстра *@
+            <dd class="col-sm-8 fw-semibold">@Html.DisplayFor(model => model.Master.FullName)</dd>
+
+            @* Підпис поля спеціалізації *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.Specialization)</dt>
+            @* Значення спеціалізації *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Master.Specialization)</dd>
+
+            @* Підпис поля телефону *@
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Master.Phone)</dt>
+            @* Значення номера телефону *@
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Master.Phone)</dd>
+
+            @* Підпис рядка кількості закріплених записів *@
+            <dt class="col-sm-4">Закріплених записів</dt>
+            @* Значення кількості записів клієнтів у цього майстра *@
+            <dd class="col-sm-8">@Model.Master.Appointments.Count</dd>
+            @* Закриваємо список визначень *@
+        </dl>
+        @* Закриваємо тіло картки *@
+    </div>
+    @* Нижня панель картки з формою підтвердження видалення *@
+    <div class="card-footer bg-transparent">
+        @* Форма відправлення POST-запиту на видалення *@
+        <form method="post" class="d-flex gap-2">
+            @* Приховане поле первинного ключа майстра *@
+            <input type="hidden" asp-for="Master.Id" />
+            @* Кнопка підтвердження видалення *@
+            <button type="submit" class="btn btn-danger">Підтвердити видалення</button>
+            @* Кнопка скасування дії та повернення до списку майстрів *@
+            <a asp-page="./Index" class="btn btn-outline-secondary">Скасувати</a>
+            @* Закриваємо форму *@
+        </form>
+        @* Закриваємо нижню панель картки *@
+    </div>
+    @* Закриваємо картку *@
+</div>
