@@ -17,7 +17,7 @@ namespace BeautySalon.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -69,8 +69,7 @@ namespace BeautySalon.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MasterId", "VisitTime")
-                        .IsUnique();
+                    b.HasIndex("MasterId");
 
                     b.ToTable("Appointments");
                 });

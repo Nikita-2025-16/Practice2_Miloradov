@@ -38,6 +38,12 @@
                     <a class="nav-link @(page.StartsWith("/Masters") ? "active text-primary fw-semibold" : "")" asp-page="/Masters/Index">Майстри</a>
                     @* Закриваємо пункт меню *@
                 </li>
+                @* Пункт меню «Статистика» *@
+                <li class="nav-item">
+                    @* Посилання на сторінку агрегованої статистики за майстрами *@
+                    <a class="nav-link @(page.StartsWith("/Reports") ? "active text-primary fw-semibold" : "")" asp-page="/Reports/Index">Статистика</a>
+                    @* Закриваємо пункт меню *@
+                </li>
                 @* Пункт меню «Про нас» *@
                 <li class="nav-item">
                     @* Посилання на інформаційну сторінку про салон *@

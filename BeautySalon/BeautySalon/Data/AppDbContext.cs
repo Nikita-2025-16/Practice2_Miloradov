@@ -1,44 +1,39 @@
-﻿// Підключаємо ядро Entity Framework Core
+﻿// Підключаємо простір імен Entity Framework Core для роботи з DbContext, DbSet та ModelBuilder
 using Microsoft.EntityFrameworkCore;
-// Підключаємо простори імен з нашими моделями
+// Підключаємо простір імен моделей сутностей проєкту (Appointment, Master)
 using BeautySalon.Models;
 
-// Простір імен для роботи з даними
+// Оголошуємо простір імен для класів доступу до бази даних
 namespace BeautySalon.Data;
 
-// Клас контексту, який успадковується від базового класу DbContext
+// Клас контексту бази даних застосунку, успадкований від DbContext
 public class AppDbContext : DbContext
 {
-    // Конструктор, який приймає налаштування контексту (зокрема, рядок підключення) і передає їх у базовий клас
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    // Конструктор класу, який приймає параметри підключення та передає їх у базовий клас DbContext
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    {
+    }
 
-    // DbSet представляє таблицю Masters у базі даних
-    public DbSet<Master> Masters => Set<Master>();
-    // DbSet представляє таблицю Appointments у базі даних
-    public DbSet<Appointment> Appointments => Set<Appointment>();
+    // Властивість для роботи з таблицею записів клієнтів (Appointments) у базі даних
+    public DbSet<Appointment> Appointments { get; set; } = default!;
+    // Властивість для роботи з таблицею майстрів салону (Masters) у базі даних
+    public DbSet<Master> Masters { get; set; } = default!;
 
-    // Перевизначаємо метод налаштування моделі бази даних за допомогою Fluent API
+    // Перевизначаємо метод налаштування моделі бази даних та зв'язків між таблицями
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Викликаємо базовий метод (корисно для внутрішньої конфігурації Identity та інших механізмів)
+        // Викликаємо базову реалізацію методу OnModelCreating
         base.OnModelCreating(modelBuilder);
 
-        // Налаштування унікального складеного індексу для таблиці Appointments 
+        // Налаштовуємо зв'язок «один-до-багатьох» між сутностями Appointment та Master
         modelBuilder.Entity<Appointment>()
-            // Вказуємо, що комбінація "Id майстра" + "Час візиту" має бути індексом
-            .HasIndex(a => new { a.MasterId, a.VisitTime })
-            // Робимо цей індекс унікальним (один майстер не може мати два записи на один і той самий час)
-            .IsUnique();
-
-        // Налаштування зв'язку "один до багатьох" та заборони видалення майстра
-        modelBuilder.Entity<Appointment>()
-            // Один запис (Appointment) має одного майстра (Master)
+            // Вказуємо, що кожен запис клієнта посилається на одного майстра
             .HasOne(a => a.Master)
-            // Один майстер (Master) має багато записів (Appointments)
+            // Вказуємо, що один майстер може мати колекцію записів клієнтів
             .WithMany(m => m.Appointments)
-            // Зв'язок будується через зовнішній ключ MasterId у таблиці Appointments
+            // Задаємо властивість MasterId як зовнішній ключ у таблиці Appointments
             .HasForeignKey(a => a.MasterId)
-            // Забороняємо видалення майстра з БД, якщо до нього прив'язані записи (DeleteBehavior.Restrict)
+            // Забороняємо каскадне видалення записів клієнтів при видаленні майстра
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

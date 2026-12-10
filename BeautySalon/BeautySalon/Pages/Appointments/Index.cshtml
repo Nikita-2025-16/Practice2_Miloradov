@@ -3,32 +3,80 @@
 @* Прив'язуємо сторінку до класу моделі IndexModel *@
 @model BeautySalon.Pages.Appointments.IndexModel
 
-@* Відкриваємо блок C#-коду для налаштування параметрів сторінки *@
+@* Відкриваємо блок C#-коду для встановлення заголовка сторінки *@
 @{
-    @* Встановлюємо заголовок вкладки браузера та сторінки *@
+    // Задаємо заголовок вкладки браузера та сторінки
     ViewData["Title"] = "Записи клієнтів";
-    @* Закриваємо блок C#-коду *@
 }
 
-@* Контейнер верхньої панелі із заголовком ліворуч та кнопкою додавання праворуч *@
+@* Верхній контейнер із заголовком ліворуч та кнопкою створення праворуч *@
 <div class="d-flex justify-content-between align-items-center mb-3">
-    @* Виводимо заголовок сторінки з підрахунком кількості записів у базі *@
-    <h1 class="h3 mb-0">@ViewData["Title"] (@Model.Appointments.Count)</h1>
+    @* Заголовок сторінки *@
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
     @* Кнопка переходу на сторінку створення нового запису *@
     <a asp-page="Create" class="btn btn-success">Додати запис</a>
     @* Закриваємо верхній контейнер *@
 </div>
 
-@* Перевіряємо, чи є в базі даних хоча б один запис *@
+@* Форма пошуку, фільтрації та вибору розміру сторінки методом GET *@
+<form method="get" class="row g-2 mb-4 bg-light p-3 rounded shadow-sm">
+    @* Колонка текстового поля пошуку *@
+    <div class="col-md-4">
+        @* Поле введення імені клієнта або номера телефону *@
+        <input asp-for="SearchString" class="form-control" placeholder="Ім'я клієнта або телефон..." />
+        @* Закриваємо колонку *@
+    </div>
+    @* Колонка випадаючого списку майстрів *@
+    <div class="col-md-3">
+        @* Випадаючий список для фільтрації за майстром *@
+        <select asp-for="SearchMasterId" asp-items="Model.MasterOptions" class="form-select">
+            @* Пункт вибору всіх майстрів (значення null) *@
+            <option value="">-- Усі майстри --</option>
+            @* Закриваємо список майстрів *@
+        </select>
+        @* Закриваємо колонку *@
+    </div>
+    @* Колонка вибору кількості записів на одній сторінці *@
+    <div class="col-md-2">
+        @* Випадаючий список розміру сторінки, прив'язаний до властивості PageSize *@
+        <select asp-for="PageSize" class="form-select">
+            @* Варіант виведення по 5 записів *@
+            <option value="5">По 5 на сторінці</option>
+            @* Варіант виведення по 10 записів *@
+            <option value="10">По 10 на сторінці</option>
+            @* Варіант виведення по 20 записів *@
+            <option value="20">По 20 на сторінці</option>
+            @* Закриваємо список розміру сторінки *@
+        </select>
+        @* Закриваємо колонку *@
+    </div>
+    @* Колонка кнопок пошуку та скидання фільтрів *@
+    <div class="col-auto">
+        @* Кнопка відправлення GET-запиту з параметрами пошуку *@
+        <button type="submit" class="btn btn-primary">Знайти</button>
+        @* Кнопка скидання всіх фільтрів і повернення до початкового списку *@
+        <a asp-page="./Index" class="btn btn-outline-secondary">Скинути</a>
+        @* Закриваємо колонку кнопок *@
+    </div>
+    @* Закриваємо форму *@
+</form>
+
+@* Рядок із загальною кількістю знайдених за критеріями записів *@
+<p class="text-muted fw-semibold">
+    @* Виводимо властивість TotalCount із об'єкта PaginatedList *@
+    Знайдено записів: @Model.Appointments.TotalCount
+</p>
+
+@* Перевіряємо, чи знайдено хоча б один запис *@
 @if (Model.Appointments.Count == 0)
 {
-    @* Виводимо інформаційне повідомлення, якщо таблиця порожня *@
-    <div class="alert alert-info">Записів клієнтів поки що немає.</div>
-    @* Інакше виводимо адаптивну таблицю із записами *@
+    @* Виводимо повідомлення, якщо результатів за пошуком немає *@
+    <div class="alert alert-info">Нічого не знайдено за вказаними критеріями пошуку.</div>
+    @* Інакше виводимо таблицю та навігацію сторінками *@
 }
 else
 {
-    @* Адаптивна обгортка таблиці для коректного відображення на мобільних екранах *@
+    @* Адаптивна обгортка таблиці *@
     <div class="table-responsive">
         @* Таблиця Bootstrap зі смугастими рядками та підсвічуванням при наведенні *@
         <table class="table table-striped table-hover align-middle shadow-sm">
@@ -36,67 +84,87 @@ else
             <thead class="table-dark">
                 @* Рядок заголовків стовпців *@
                 <tr>
-                    @* Заголовок стовпця ПІБ клієнта з атрибута [Display] *@
-                    <th>@Html.DisplayNameFor(model => model.Appointments[0].ClientName)</th>
-                    @* Заголовок стовпця телефону *@
+                    @* Стовпець ПІБ клієнта із посиланням для сортування *@
+                    <th>
+                        @* Посилання перемикання сортування за ім'ям зі збереженням фільтрів і розміру сторінки *@
+                        <a asp-page="./Index" asp-route-sortOrder="@Model.NameSort" asp-route-searchString="@Model.SearchString" asp-route-searchMasterId="@Model.SearchMasterId" asp-route-pageSize="@Model.PageSize" class="text-white text-decoration-none">
+                            @* Відображувана назва стовпця з атрибута Display *@
+                            @Html.DisplayNameFor(model => model.Appointments[0].ClientName)
+                            @* Індикатор поточного напрямку сортування за ім'ям *@
+                            @(Model.CurrentSort == "name" ? "▲" : Model.CurrentSort == "name_desc" ? "▼" : "")
+                            @* Закриваємо посилання *@
+                        </a>
+                        @* Закриваємо заголовок стовпця *@
+                    </th>
+                    @* Стовпець номера телефону *@
                     <th>@Html.DisplayNameFor(model => model.Appointments[0].Phone)</th>
-                    @* Заголовок стовпця назви послуги *@
+                    @* Стовпець назви послуги *@
                     <th>@Html.DisplayNameFor(model => model.Appointments[0].ServiceName)</th>
-                    @* Заголовок стовпця майстра *@
+                    @* Стовпець майстра *@
                     <th>@Html.DisplayNameFor(model => model.Appointments[0].Master)</th>
-                    @* Заголовок стовпця дати та часу візиту *@
-                    <th>@Html.DisplayNameFor(model => model.Appointments[0].VisitTime)</th>
-                    @* Заголовок стовпця вартості з вирівнюванням праворуч *@
+                    @* Стовпець дати та часу візиту із посиланням для сортування *@
+                    <th>
+                        @* Посилання перемикання сортування за датою зі збереженням фільтрів і розміру сторінки *@
+                        <a asp-page="./Index" asp-route-sortOrder="@Model.DateSort" asp-route-searchString="@Model.SearchString" asp-route-searchMasterId="@Model.SearchMasterId" asp-route-pageSize="@Model.PageSize" class="text-white text-decoration-none">
+                            @* Відображувана назва стовпця дати візиту *@
+                            @Html.DisplayNameFor(model => model.Appointments[0].VisitTime)
+                            @* Індикатор поточного напрямку сортування за датою *@
+                            @(string.IsNullOrEmpty(Model.CurrentSort) ? "▲" : Model.CurrentSort == "date_desc" ? "▼" : "")
+                            @* Закриваємо посилання *@
+                        </a>
+                        @* Закриваємо заголовок стовпця *@
+                    </th>
+                    @* Стовпець вартості послуги *@
                     <th class="text-end">@Html.DisplayNameFor(model => model.Appointments[0].Price)</th>
-                    @* Заголовок стовпця статусу підтвердження *@
+                    @* Стовпець статусу підтвердження *@
                     <th>Статус</th>
-                    @* Заголовок стовпця кнопок дій *@
+                    @* Стовпець кнопок дій *@
                     <th class="text-end">Дії</th>
-                    @* Закриваємо рядок шапки *@
+                    @* Закриваємо рядок заголовків *@
                 </tr>
                 @* Закриваємо шапку таблиці *@
             </thead>
-            @* Тіло таблиці з даними *@
+            @* Тіло таблиці *@
             <tbody>
-                @* Перебираємо кожен запис у колекції Appointments *@
+                @* Перебираємо кожен запис на поточній сторінці *@
                 @foreach (var item in Model.Appointments)
                 {
-                    @* Початок рядка конкретного запису *@
+                    @* Початок рядка запису *@
                     <tr>
                         @* Виводимо ПІБ клієнта *@
                         <td>@Html.DisplayFor(modelItem => item.ClientName)</td>
-                        @* Виводимо номер телефону клієнта *@
+                        @* Виводимо контактний телефон *@
                         <td>@Html.DisplayFor(modelItem => item.Phone)</td>
-                        @* Виводимо назву обраної послуги *@
+                        @* Виводимо назву послуги *@
                         <td>@Html.DisplayFor(modelItem => item.ServiceName)</td>
-                        @* Виводимо ПІБ майстра та його спеціалізацію (вимога варіанта 18) *@
+                        @* Виводимо ПІБ та спеціалізацію майстра *@
                         <td>@(item.Master?.FullName) (@(item.Master?.Specialization))</td>
-                        @* Виводимо дату та час візиту у форматі дд.мм.рррр гг:хх *@
+                        @* Виводимо дату та час візиту у форматі dd.MM.yyyy HH:mm *@
                         <td>@item.VisitTime.ToString("dd.MM.yyyy HH:mm")</td>
                         @* Виводимо вартість послуги з двома знаками після коми *@
                         <td class="text-end fw-bold text-success">@item.Price.ToString("N2") грн</td>
                         @* Комірка статусу запису *@
                         <td>
-                            @* Перевіряємо булеву властивість IsConfirmed *@
+                            @* Перевіряємо статус підтвердження *@
                             @if (item.IsConfirmed)
                             {
-                                @* Зелений бейдж для підтвердженого запису *@
+                                @* Зелений бейдж підтвердженого запису *@
                                 <span class="badge bg-success">Підтверджено</span>
                             }
                             else
                             {
-                                @* Жовтий бейдж для непідтвердженого запису *@
+                                @* Жовтий бейдж очікування підтвердження *@
                                 <span class="badge bg-warning text-dark">Очікує</span>
                             }
                             @* Закриваємо комірку статусу *@
                         </td>
-                        @* Комірка з кнопками перегляду, редагування та видалення *@
+                        @* Комірка кнопок перегляду, редагування та видалення *@
                         <td class="text-end text-nowrap">
-                            @* Кнопка переходу на сторінку деталей запису *@
+                            @* Кнопка переходу до деталей запису *@
                             <a asp-page="./Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Деталі</a>
-                            @* Кнопка переходу на сторінку редагування запису *@
+                            @* Кнопка переходу до редагування запису *@
                             <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Редагувати</a>
-                            @* Кнопка переходу на сторінку підтвердження видалення *@
+                            @* Кнопка переходу до підтвердження видалення запису *@
                             <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Видалити</a>
                             @* Закриваємо комірку дій *@
                         </td>
@@ -106,9 +174,40 @@ else
                 }
                 @* Закриваємо тіло таблиці *@
             </tbody>
-            @* Закриваємо тег таблиці *@
+            @* Закриваємо таблицю *@
         </table>
         @* Закриваємо адаптивну обгортку *@
     </div>
+
+    @* Навігаційний блок посторінкового переходу Bootstrap Pagination *@
+    <nav>
+        @* Список кнопок пагінації по центру *@
+        <ul class="pagination justify-content-center">
+            @* Кнопка переходу на попередню сторінку *@
+            <li class="page-item @(Model.Appointments.HasPreviousPage ? "" : "disabled")">
+                @* Посилання на попередню сторінку зі збереженням усіх параметрів запиту *@
+                <a class="page-link" asp-route-pageIndex="@(Model.Appointments.PageIndex - 1)"
+                   asp-route-sortOrder="@Model.CurrentSort" asp-route-searchString="@Model.SearchString"
+                   asp-route-searchMasterId="@Model.SearchMasterId" asp-route-pageSize="@Model.PageSize">Попередня</a>
+                @* Закриваємо елемент кнопки *@
+            </li>
+            @* Індикатор номера поточної сторінки із загальної кількості *@
+            <li class="page-item disabled">
+                @* Текст із номером сторінки *@
+                <span class="page-link">@Model.Appointments.PageIndex з @Model.Appointments.TotalPages</span>
+                @* Закриваємо індикатор *@
+            </li>
+            @* Кнопка переходу на наступну сторінку *@
+            <li class="page-item @(Model.Appointments.HasNextPage ? "" : "disabled")">
+                @* Посилання на наступну сторінку зі збереженням усіх параметрів запиту *@
+                <a class="page-link" asp-route-pageIndex="@(Model.Appointments.PageIndex + 1)"
+                   asp-route-sortOrder="@Model.CurrentSort" asp-route-searchString="@Model.SearchString"
+                   asp-route-searchMasterId="@Model.SearchMasterId" asp-route-pageSize="@Model.PageSize">Наступна</a>
+                @* Закриваємо елемент кнопки *@
+            </li>
+            @* Закриваємо список кнопок пагінації *@
+        </ul>
+        @* Закриваємо блок навігації *@
+    </nav>
     @* Закриваємо гілку else *@
 }
